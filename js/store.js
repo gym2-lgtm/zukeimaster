@@ -1,0 +1,182 @@
+/* ==========================================================================
+   js/store.js
+   図解マスター：メンバー管理・進捗保存・保護者パス（1192296）
+   ========================================================================== */
+
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "zukei_master_area_save_v1";
+  const PARENT_PIN = "1192296";
+
+  let store = null;
+
+  function createMember(id, name) {
+    return {
+      id: id,
+      name: name,
+      introDone: false,
+      stages: {
+        stage_hex18: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_oct8: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_sq_arc: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_deg30: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
+      }
+    };
+  }
+
+  function createDefaultStore() {
+    const m1 = createMember("m_1", "プレイヤー1");
+    return {
+      version: 1,
+      activeMemberId: m1.id,
+      members: [m1]
+    };
+  }
+
+  function normalizeMember(raw, idx) {
+    const base = createMember(raw.id || "m_" + idx, raw.name || "プレイヤー" + (idx + 1));
+    const merged = Object.assign({}, base, raw);
+    merged.stages = Object.assign({}, base.stages, raw.stages || {});
+    Object.keys(base.stages).forEach(function (k) {
+      merged.stages[k] = Object.assign({}, base.stages[k], merged.stages[k] || {});
+    });
+    return merged;
+  }
+
+  function load() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        store = createDefaultStore();
+        save();
+        return store;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.members) || parsed.members.length === 0) {
+        store = createDefaultStore();
+        save();
+        return store;
+      }
+      parsed.members = parsed.members.map(normalizeMember);
+      if (!parsed.members.some(function (m) { return m.id === parsed.activeMemberId; })) {
+        parsed.activeMemberId = parsed.members[0].id;
+      }
+      store = parsed;
+    } catch (e) {
+      store = createDefaultStore();
+    }
+    save();
+    return store;
+  }
+
+  function save() {
+    if (!store) return;
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function getStore() {
+    if (!store) load();
+    return store;
+  }
+
+  function getActiveMember() {
+    const st = getStore();
+    return st.members.find(function (m) { return m.id === st.activeMemberId; }) || st.members[0];
+  }
+
+  function setActiveMember(id) {
+    const st = getStore();
+    if (st.members.some(function (m) { return m.id === id; })) {
+      st.activeMemberId = id;
+      save();
+      return true;
+    }
+    return false;
+  }
+
+  function addMember(name) {
+    const clean = String(name || "").trim().slice(0, 12);
+    if (!clean) return null;
+    const st = getStore();
+    const m = createMember("m_" + Date.now(), clean);
+    st.members.push(m);
+    st.activeMemberId = m.id;
+    save();
+    return m;
+  }
+
+  function renameActiveMember(name) {
+    const clean = String(name || "").trim().slice(0, 12);
+    if (!clean) return false;
+    const m = getActiveMember();
+    m.name = clean;
+    save();
+    return true;
+  }
+
+  function deleteActiveMember() {
+    const st = getStore();
+    if (st.members.length <= 1) return false;
+    const cur = getActiveMember();
+    st.members = st.members.filter(function (m) { return m.id !== cur.id; });
+    st.activeMemberId = st.members[0].id;
+    save();
+    return true;
+  }
+
+  function verifyParentPin(pin) {
+    return String(pin || "") === PARENT_PIN;
+  }
+
+  function markIntroDone() {
+    const m = getActiveMember();
+    m.introDone = true;
+    save();
+  }
+
+  function recordStageClear(stageId, mode, usedHint) {
+    const m = getActiveMember();
+    if (!m.stages[stageId]) {
+      m.stages[stageId] = { naviCleared: 0, soloCleared: 0, noHintCleared: 0 };
+    }
+    const st = m.stages[stageId];
+    if (mode === "navi") {
+      st.naviCleared += 1;
+    } else {
+      st.soloCleared += 1;
+      if (!usedHint) st.noHintCleared += 1;
+    }
+    save();
+  }
+
+  function countClearedBadges(member) {
+    const m = member || getActiveMember();
+    let count = 0;
+    Object.keys(m.stages || {}).forEach(function (k) {
+      const s = m.stages[k];
+      if (s && s.naviCleared > 0) count += 1;
+      if (s && s.soloCleared > 0) count += 1;
+    });
+    return count;
+  }
+
+  load();
+
+  global.ZukeiStore = {
+    getStore: getStore,
+    getActiveMember: getActiveMember,
+    setActiveMember: setActiveMember,
+    addMember: addMember,
+    renameActiveMember: renameActiveMember,
+    deleteActiveMember: deleteActiveMember,
+    verifyParentPin: verifyParentPin,
+    markIntroDone: markIntroDone,
+    recordStageClear: recordStageClear,
+    countClearedBadges: countClearedBadges
+  };
+})(window);
