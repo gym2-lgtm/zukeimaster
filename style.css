@@ -1334,3 +1334,105 @@ body.is-playing .app-topbar {
   font-weight: bold;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
 }
+/* ==========================================================================
+   v3 すっきりUI刷新（1行化・2段STAGEバッジ・補助線テスト帯・前振りカード）
+   ========================================================================== */
+.badge-square {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.1;
+}
+
+.badge-kicker {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  opacity: 0.88;
+}
+
+.badge-num {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.lab-card-btn {
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+.lab-card-name {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.stage-mode-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.knowledge-chip-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
+.lab-intro-card {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  line-height: 24px;
+  color: #0f172a;
+}
+
+.lab-intro-card p {
+  margin: 0;
+}
+
+.lab-mission-header {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border-left: 4px solid #0f2942;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-mission-kicker {
+  font-size: 11px;
+  font-weight: bold;
+  color: #64748b;
+  letter-spacing: 0.04em;
+}
+
+.lab-mission-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: bold;
+  color: #0f2942;
+}
+
+.lab-mission-guide-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.lab-mission-guide {
+  font-size: 12px;
+  color: #475569;
+}
+
+.lab-selected-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: bold;
+}
