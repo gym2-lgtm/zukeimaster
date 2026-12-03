@@ -1,12 +1,17 @@
 /* ==========================================================================
    style.css
-   図解マスター：第1章 面積の分割・等積変形
+   図解マスター：図形実験室 ＆ 第1章 面積の分割・等積変形（v2）
    ========================================================================== */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* hidden属性が flex/grid 指定で上書きされないよう最優先で非表示を保証 */
+[hidden] {
+  display: none !important;
 }
 
 html,
@@ -123,8 +128,8 @@ body.is-playing .app-topbar {
 
 .hero-title {
   margin: 0;
-  font-size: 22px;
-  line-height: 30px;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .hero-desc {
@@ -162,14 +167,7 @@ body.is-playing .app-topbar {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
-}
-
-.card-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  margin-bottom: 8px;
 }
 
 .card-title {
@@ -188,8 +186,8 @@ body.is-playing .app-topbar {
 
 .screen-heading {
   margin: 8px 0 12px;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 19px;
+  line-height: 26px;
   color: #0f2942;
 }
 
@@ -226,7 +224,59 @@ body.is-playing .app-topbar {
 .status-pill.is-green { background: #dcfce7; color: #166534; }
 .status-pill.is-orange { background: #ffedd5; color: #9a3412; }
 
-/* セクション */
+/* ホーム：6ラボグリッド */
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.lab-card-btn {
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-card-btn.is-done {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.lab-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lab-num-tag {
+  font-size: 11px;
+  font-weight: bold;
+  color: #1d4ed8;
+}
+
+.lab-card-btn.is-done .lab-num-tag {
+  color: #15803d;
+}
+
+.lab-card-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #0f172a;
+}
+
+.lab-card-desc {
+  font-size: 12px;
+  line-height: 18px;
+  color: #475569;
+}
+
+/* セクション・ステージ一覧 */
 .section-block {
   display: flex;
   flex-direction: column;
@@ -277,7 +327,7 @@ body.is-playing .app-topbar {
 .stage-meta-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -287,24 +337,9 @@ body.is-playing .app-topbar {
   gap: 8px;
 }
 
-/* ボタン類 */
-.cta-btn {
-  flex-shrink: 0;
-  min-height: 40px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  border: none;
-  background: #1976d2;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.cta-btn.is-navy { background: #0f2942; }
-
 .stage-mode-btn {
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 46px;
+  padding: 8px 10px;
   border-radius: 10px;
   border: 2px solid #1976d2;
   background: #ffffff;
@@ -335,6 +370,7 @@ body.is-playing .app-topbar {
   opacity: 0.9;
 }
 
+/* 共通ボタン */
 .primary-btn {
   width: 100%;
   min-height: 48px;
@@ -374,6 +410,12 @@ body.is-playing .app-topbar {
   font-weight: bold;
 }
 
+.pill-btn.is-blue-pill {
+  border-color: #1976d2;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .pill-btn.is-accent-pill {
   border-color: #ea580c;
   background: #fff7ed;
@@ -409,8 +451,11 @@ body.is-playing .app-topbar {
   color: #ffffff;
 }
 
-/* Step 0 入門スライド */
-.intro-shell {
+/* ==========================================================================
+   実験室画面（#screen-lab）
+   ========================================================================== */
+.lab-shell,
+.briefing-shell {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -439,27 +484,131 @@ body.is-playing .app-topbar {
   color: #ffffff;
 }
 
-.intro-slide-body {
+.step-tab.is-done {
+  border-color: #86efac;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.lab-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.intro-heading {
-  margin: 0;
-  font-size: 17px;
+.lab-svg-stage {
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.lab-controls-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lab-action-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 2px solid #1976d2;
+  background: #ffffff;
+  color: #1976d2;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.lab-action-btn.is-active {
+  background: #1976d2;
+  color: #ffffff;
+}
+
+.lab-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: bold;
   color: #0f2942;
 }
 
-.intro-text {
+.lab-slider {
+  flex: 1;
+  height: 8px;
+  accent-color: #1976d2;
+}
+
+.lab-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.lab-metric-pill {
+  padding: 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+  font-size: 12px;
+  color: #475569;
+}
+
+.lab-metric-pill strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: #0f2942;
+}
+
+.lab-metric-pill.is-highlight {
+  background: #eff6ff;
+  border-color: #1976d2;
+}
+
+.lab-metric-pill.is-highlight strong {
+  color: #1d4ed8;
+}
+
+.lab-cue-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-cue-card h4 {
   margin: 0;
   font-size: 14px;
-  line-height: 24px;
+  color: #92400e;
+}
+
+.lab-cue-card ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 22px;
   color: #1e293b;
 }
 
-.intro-point-box {
-  padding: 12px;
+.lab-rule-banner {
+  padding: 12px 14px;
   border-radius: 10px;
   background: #eff6ff;
   border-left: 4px solid #1976d2;
@@ -467,6 +616,21 @@ body.is-playing .app-topbar {
   line-height: 22px;
   font-weight: bold;
   color: #0f2942;
+}
+
+.lab-mission-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 2px solid #1976d2;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: bold;
+  color: #0f2942;
+}
+
+.svg-tap-node {
+  cursor: pointer;
 }
 
 .intro-nav-row {
@@ -478,9 +642,101 @@ body.is-playing .app-topbar {
 }
 
 /* ==========================================================================
+   作戦ブリーフィング画面（#screen-briefing）
+   ========================================================================== */
+.briefing-preview-box {
+  max-width: 300px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.briefing-block {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.briefing-block.is-roadmap {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.briefing-label {
+  margin: 0;
+  font-size: 13px;
+  color: #1e40af;
+}
+
+.briefing-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: #1e293b;
+}
+
+.knowledge-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.knowledge-chip-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #93c5fd;
+  background: #ffffff;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.knowledge-chip-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.knowledge-chip-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #0f2942;
+}
+
+.knowledge-chip-sub {
+  font-size: 12px;
+  color: #475569;
+}
+
+.knowledge-chip-arrow {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1976d2;
+}
+
+.briefing-roadmap-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: bold;
+  color: #0f2942;
+}
+
+/* ==========================================================================
    プレイ画面（固定ヘッダー ＋ スクロール本体 ＋ 下部固定テンキー）
    ========================================================================== */
-.play-screen:not([hidden]) {
+.play-screen {
   position: fixed;
   inset: 0;
   display: flex;
@@ -501,10 +757,11 @@ body.is-playing .app-topbar {
   gap: 8px;
 }
 
-.play-header-left {
+.play-header-left,
+.play-header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -604,7 +861,7 @@ body.is-playing .app-topbar {
 .color-dot.is-active { box-shadow: 0 0 0 2px #0f172a; }
 
 .tool-mini-btn {
-  min-height: 28px;
+  min-height: 30px;
   padding: 2px 10px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
@@ -616,9 +873,9 @@ body.is-playing .app-topbar {
 
 .tool-mini-btn.is-accent {
   margin-left: auto;
-  border-color: #1976d2;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: #ea580c;
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .diagram-box {
@@ -654,26 +911,10 @@ body.is-playing .app-topbar {
   cursor: crosshair;
 }
 
-/* 等積変形アニメーション用 */
-.move-piece {
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes pulseHighlight {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.pulse-line {
-  animation: pulseHighlight 1.4s ease-in-out infinite;
-}
-
 /* ドミノ進行バー ＆ 分かったことログ */
 .domino-progress-bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
   gap: 6px;
 }
 
@@ -765,10 +1006,28 @@ body.is-playing .app-topbar {
   gap: 12px;
 }
 
+.step-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .step-kicker {
   font-size: 12px;
   font-weight: bold;
   color: #1976d2;
+}
+
+.step-lab-link {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 .step-prompt {
@@ -784,6 +1043,16 @@ body.is-playing .app-topbar {
   font-size: 13px;
   line-height: 20px;
   color: #475569;
+}
+
+.step-exp-prompt-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 2px solid #fb923c;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .choice-grid {
@@ -990,16 +1259,24 @@ body.is-playing .app-topbar {
   padding: 16px;
 }
 
-.modal-backdrop[hidden] {
-  display: none;
-}
-
 .modal-card {
   width: 100%;
   max-width: 400px;
+  max-height: 88dvh;
+  overflow-y: auto;
   padding: 20px;
   border-radius: 16px;
   background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-card-wide {
+  max-width: 520px;
+}
+
+.lab-ref-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
