@@ -118,7 +118,7 @@
         return (
           '<article class="stage-card ' + (allDone ? "is-all-clear" : "") + '">' +
           '<div class="card-row">' +
-          '<div class="badge-square ' + badgeCls + '">Stage ' + stage.num + "</div>" +
+          '<div class="badge-square ' + badgeCls + '"><span class="badge-kicker">STAGE</span><strong class="badge-num">' + stage.num + "</strong></div>" +
           '<div class="card-row-body">' +
           '<div class="stage-meta-row">' +
           '<span class="status-pill is-blue">' + esc(stage.weaponTag) + "</span>" +
@@ -126,16 +126,11 @@
           (soloDone ? '<span class="status-pill is-orange">' + (rec.noHintCleared > 0 ? "ノーヒント制覇" : "自力済") + "</span>" : "") +
           "</div>" +
           '<h3 class="card-title">' + esc(stage.title) + "</h3>" +
-          '<p class="card-sub">' + esc(stage.desc) + "</p>" +
           "</div>" +
           "</div>" +
           '<div class="stage-action-grid">' +
-          '<button type="button" class="stage-mode-btn is-navi" data-stage="' + esc(stage.id) + '" data-mode="navi">' +
-          "作戦＆ナビ<span>全体像を見て順番に解く</span>" +
-          "</button>" +
-          '<button type="button" class="stage-mode-btn is-solo" data-stage="' + esc(stage.id) + '" data-mode="solo">' +
-          "自力チャレンジ<span>数値替え本番（ヒント3段）</span>" +
-          "</button>" +
+          '<button type="button" class="stage-mode-btn is-navi" data-stage="' + esc(stage.id) + '" data-mode="navi">作戦＆ナビ</button>' +
+          '<button type="button" class="stage-mode-btn is-solo" data-stage="' + esc(stage.id) + '" data-mode="solo">自力チャレンジ</button>' +
           "</div>" +
           "</article>"
         );
