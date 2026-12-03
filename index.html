@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2942" />
+  <title>図解マスター：第1章 面積の分割・等積変形</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- トップバー -->
+  <header class="app-topbar">
+    <button type="button" id="btn-topbar-member" class="topbar-member-btn" title="メンバー切替・管理">
+      <span id="topbar-member-name">プレイヤー1</span>
+      <span class="topbar-caret">▼</span>
+    </button>
+
+    <div class="topbar-title-text">図解マスター</div>
+
+    <div class="topbar-stat-pill" title="クリアしたステージ数">
+      <span>制覇</span>
+      <strong id="topbar-stars">0 / 8</strong>
+    </div>
+  </header>
+
+  <!-- 1. ホーム画面 -->
+  <main id="screen-home" class="screen">
+    <div class="screen-inner">
+      <section class="hero-banner">
+        <span class="hero-tag">第1章 ｜ 小5・受験図形</span>
+        <h1 class="hero-title">面積の分割・等積変形</h1>
+        <p class="hero-desc">計算は紙と鉛筆で自力で！アプリが「どこを見て・どう補助線を引くか」を順番どおりにガイドします。</p>
+      </section>
+
+      <!-- Step 0：武器の伝授（入門スライド） -->
+      <section class="clean-card intro-banner-card">
+        <div class="card-row">
+          <div class="badge-square is-navy">Step 0</div>
+          <div class="card-row-body">
+            <div class="card-title-row">
+              <h2 class="card-title">面積を解く「3つの武器」</h2>
+              <span id="home-intro-status" class="status-pill">未受講</span>
+            </div>
+            <p class="card-sub">ケーキカット・パタンと引っ越し・30°の秘密を1分で確認</p>
+          </div>
+          <button type="button" id="btn-open-intro" class="cta-btn is-navy">みる</button>
+        </div>
+      </section>
+
+      <!-- 4つのステージ一覧 -->
+      <section class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">ステップアップ道場（全4ステージ）</h2>
+          <span class="section-note">まず「ナビつき」→ 慣れたら「自力」</span>
+        </div>
+        <div id="home-stage-list" class="stage-list"></div>
+      </section>
+
+      <!-- プレイヤー切替 -->
+      <section class="clean-card">
+        <div class="card-head-between">
+          <h2 class="card-title">プレイヤー切替</h2>
+          <button type="button" id="btn-open-settings" class="pill-btn">メンバー管理</button>
+        </div>
+        <div id="home-member-pills" class="member-pill-row"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 2. Step 0：武器の伝授（3枚スライド入門） -->
+  <section id="screen-intro" class="screen" hidden>
+    <div class="screen-inner">
+      <div class="clean-card intro-shell">
+        <div class="card-head-between">
+          <span class="status-pill is-blue">Step 0 ｜ 攻略の型</span>
+          <button type="button" id="btn-intro-exit" class="pill-btn">ホームへ戻る</button>
+        </div>
+
+        <h2 class="screen-heading">面積の難問を解く「3つの武器」</h2>
+
+        <div id="intro-stepper" class="intro-stepper" role="tablist">
+          <button type="button" class="step-tab is-active" data-slide="0">武器1：ケーキカット</button>
+          <button type="button" class="step-tab" data-slide="1">武器2：引っ越し変形</button>
+          <button type="button" class="step-tab" data-slide="2">武器3：30°の半分</button>
+        </div>
+
+        <div id="intro-slide-body" class="intro-slide-body"></div>
+
+        <div class="intro-nav-row">
+          <button type="button" id="btn-intro-prev" class="secondary-btn">＜ まえへ</button>
+          <button type="button" id="btn-intro-next" class="primary-btn">つぎへ ＞</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. プレイ画面（ナビつき練習・自力チャレンジ共通） -->
+  <section id="screen-play" class="screen play-screen" hidden>
+    <div class="play-header">
+      <div class="play-header-left">
+        <span id="play-mode-badge" class="status-pill is-blue">ナビつき練習</span>
+        <strong id="play-stage-title" class="play-stage-title">Stage 1</strong>
+      </div>
+      <button type="button" id="btn-play-quit" class="pill-btn">ホームへ</button>
+    </div>
+
+    <div id="play-scroll-area" class="play-scroll-area">
+      <div class="play-inner">
+        <!-- 問題文 -->
+        <div class="problem-text-card">
+          <p id="play-problem-text" class="problem-text"></p>
+        </div>
+
+        <!-- 図形SVG ＋ 手書きメモ重ね合わせエリア -->
+        <div class="diagram-panel">
+          <div class="diagram-toolbar">
+            <button type="button" id="btn-pad-toggle" class="tool-btn" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+              <span id="pad-toggle-label">書き込みメモ：OFF</span>
+            </button>
+
+            <div id="pad-tools" class="pad-tools" hidden>
+              <button type="button" id="btn-pad-pen-red" class="color-dot is-red is-active" aria-label="赤ペン"></button>
+              <button type="button" id="btn-pad-pen-blue" class="color-dot is-blue" aria-label="青ペン"></button>
+              <button type="button" id="btn-pad-undo" class="tool-mini-btn">戻す</button>
+              <button type="button" id="btn-pad-clear" class="tool-mini-btn">全消し</button>
+            </div>
+
+            <button type="button" id="btn-replay-anim" class="tool-mini-btn is-accent" hidden>動きを再生</button>
+          </div>
+
+          <div id="diagram-box" class="diagram-box">
+            <div id="diagram-svg-host" class="diagram-svg-host"></div>
+            <canvas id="scratchpad-canvas" class="scratchpad-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- ドミノ進行バー（ナビつき練習のみ） -->
+        <div id="domino-progress-bar" class="domino-progress-bar" hidden></div>
+
+        <!-- これまでに分かったことログ（ナビつき練習のみ） -->
+        <div id="domino-log-list" class="domino-log-list" hidden></div>
+
+        <!-- 自力チャレンジ用：3段階・視線誘導ヒントバー -->
+        <div id="play-hint-bar" class="solo-hint-bar" hidden>
+          <div class="solo-hint-head">
+            <span class="solo-hint-caption">詰まったら1段階ずつヒントを開こう</span>
+            <button type="button" id="btn-solo-hint" class="pill-btn is-accent-pill">ヒントを見る（0 / 3）</button>
+          </div>
+          <div id="play-hint-box" class="solo-hint-box" hidden></div>
+        </div>
+
+        <!-- 現在のステップ（選択 or 数値入力） -->
+        <div id="play-step-card" class="step-work-card"></div>
+
+        <!-- フィードバック表示エリア -->
+        <div id="play-feedback-box" class="feedback-box" hidden></div>
+      </div>
+    </div>
+
+    <!-- 下部固定テンキー（数値入力ステップのみ表示） -->
+    <div id="play-keypad-dock" class="keypad-dock" hidden>
+      <div id="play-keypad" class="keypad-grid" role="group" aria-label="数字入力テンキー">
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn is-fn" data-key="BS">1字消す</button>
+
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn is-fn" data-key="C">全消し</button>
+
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn is-fn" data-key=".">.</button>
+
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" data-key="00">00</button>
+        <button type="button" class="key-btn is-submit" data-key="ENTER">答える</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. クリア＆ふりかえり画面 -->
+  <section id="screen-clear" class="screen" hidden>
+    <div class="screen-inner">
+      <div class="clean-card clear-card">
+        <span id="clear-badge" class="status-pill is-green">クリア達成</span>
+        <h2 id="clear-title" class="clear-title">Stage 1 クリア！</h2>
+        <p id="clear-sub" class="clear-sub"></p>
+
+        <div id="clear-diagram-host" class="clear-diagram-host"></div>
+
+        <div class="clear-summary-box">
+          <h3 class="clear-summary-heading">解き方の流れ（おさらい）</h3>
+          <ol id="clear-summary-steps" class="clear-summary-list"></ol>
+        </div>
+
+        <div class="clear-action-stack">
+          <button type="button" id="btn-clear-solo" class="primary-btn is-orange">数値替え「自力チャレンジ」へ進む</button>
+          <button type="button" id="btn-clear-again" class="primary-btn">別の数字でもう1回挑戦</button>
+          <button type="button" id="btn-clear-home" class="secondary-btn">ホームへ戻る</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. メンバー管理画面 -->
+  <section id="screen-settings" class="screen" hidden>
+    <div class="screen-inner">
+      <div class="clean-card">
+        <div class="card-head-between">
+          <h2 class="screen-heading" style="margin:0;">メンバー管理</h2>
+          <button type="button" class="pill-btn btn-back-home">ホームへ戻る</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>現在のメンバー名の変更・削除</h3>
+          <div class="inline-row">
+            <input type="text" id="settings-rename-input" class="text-input" maxlength="12" placeholder="名前を入力" />
+            <button type="button" id="btn-rename-member" class="pill-btn">名前を変更</button>
+            <button type="button" id="btn-delete-member" class="pill-btn is-danger">このメンバーを削除（保護者パス）</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>新しいメンバーを追加（自由に追加できます）</h3>
+          <div class="inline-row">
+            <input type="text" id="settings-new-member-input" class="text-input" maxlength="12" placeholder="名前を入力" />
+            <button type="button" id="btn-add-member" class="pill-btn is-accent-pill">メンバー追加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 保護者パスモーダル（1192296） -->
+  <div id="modal-pin" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+      <div class="card-head-between">
+        <h3 id="pin-modal-title" class="modal-title">保護者用 暗証番号</h3>
+        <button type="button" id="btn-close-pin" class="pill-btn">とじる</button>
+      </div>
+      <p class="modal-desc">暗証番号（7桁）を入力してください。</p>
+      <div id="pin-display" class="pin-display">-------</div>
+      <p id="pin-error" class="pin-error" hidden>暗証番号が違います。</p>
+      <div id="pin-keypad" class="pin-keypad-grid">
+        <button type="button" class="key-btn" data-pin="1">1</button>
+        <button type="button" class="key-btn" data-pin="2">2</button>
+        <button type="button" class="key-btn" data-pin="3">3</button>
+        <button type="button" class="key-btn" data-pin="4">4</button>
+        <button type="button" class="key-btn" data-pin="5">5</button>
+        <button type="button" class="key-btn" data-pin="6">6</button>
+        <button type="button" class="key-btn" data-pin="7">7</button>
+        <button type="button" class="key-btn" data-pin="8">8</button>
+        <button type="button" class="key-btn" data-pin="9">9</button>
+        <button type="button" class="key-btn is-fn" data-pin="C">全消し</button>
+        <button type="button" class="key-btn" data-pin="0">0</button>
+        <button type="button" class="key-btn is-fn" data-pin="BS">消す</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-banner" class="toast-banner" hidden></div>
+
+  <script src="./js/store.js"></script>
+  <script src="./js/scratchpad.js"></script>
+  <script src="./data/area_stages.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
