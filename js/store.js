@@ -28,7 +28,10 @@
         stage_hex18: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_oct8: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_sq_arc: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
-        stage_deg30: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
+        stage_deg30: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_dodec12: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_merge180: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_semi_rot: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
       }
     };
   }

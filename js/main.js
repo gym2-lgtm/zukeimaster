@@ -568,7 +568,7 @@
       stepCard.onclick = null;
       stepCard.innerHTML =
         '<span class="step-kicker">自力チャレンジ ｜ 紙と鉛筆で計算して答えよう</span>' +
-        '<p class="step-prompt">かげをつけた部分の面積は何 ' + esc(activeInstance.unit) + " ですか？</p>" +
+        '<p class="step-prompt">' + esc(activeInstance.soloPrompt || ("かげをつけた部分の面積は何 " + activeInstance.unit + " ですか？")) + "</p>" +
         '<p class="step-sub-guide">必要なら図の上の「メモ」で補助線を引いて考えてみよう。</p>' +
         '<div class="answer-display-row">' +
         '<div id="play-answer-slot" class="answer-slot">' + esc(numericInput || "？") + "</div>" +
@@ -703,6 +703,8 @@
     if (soloHintStep >= 2) {
       stepExpFlags.showHeight = true;
       stepExpFlags.mirror30 = true;
+      stepExpFlags.merge180 = true;
+      stepExpFlags.rotBack = true;
     }
 
     playTone(520, 0.09, "sine", 0.06);
@@ -741,7 +743,7 @@
       diagHost.innerHTML = activeStage.renderSvg(activeInstance.params, {
         reveal: 5,
         moved: Boolean(activeStage.hasAnim),
-        expFlags: { showHeight: true, mirror30: true }
+        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true }
       });
     }
 
