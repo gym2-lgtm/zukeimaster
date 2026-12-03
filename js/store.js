@@ -1,6 +1,6 @@
 /* ==========================================================================
    js/store.js
-   図解マスター：メンバー管理・進捗保存・保護者パス（1192296）
+   図解マスター：メンバー管理・全6ラボ＆ステージ進捗保存・保護者パス（1192296）
    ========================================================================== */
 
 (function (global) {
@@ -11,11 +11,19 @@
 
   let store = null;
 
+  function uniqueList(arr) {
+    const out = [];
+    (arr || []).forEach(function (v) {
+      if (v && out.indexOf(v) === -1) out.push(v);
+    });
+    return out;
+  }
+
   function createMember(id, name) {
     return {
       id: id,
       name: name,
-      introDone: false,
+      completedLabs: [],
       stages: {
         stage_hex18: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_oct8: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
@@ -28,7 +36,7 @@
   function createDefaultStore() {
     const m1 = createMember("m_1", "プレイヤー1");
     return {
-      version: 1,
+      version: 2,
       activeMemberId: m1.id,
       members: [m1]
     };
@@ -37,6 +45,7 @@
   function normalizeMember(raw, idx) {
     const base = createMember(raw.id || "m_" + idx, raw.name || "プレイヤー" + (idx + 1));
     const merged = Object.assign({}, base, raw);
+    merged.completedLabs = Array.isArray(raw.completedLabs) ? uniqueList(raw.completedLabs) : [];
     merged.stages = Object.assign({}, base.stages, raw.stages || {});
     Object.keys(base.stages).forEach(function (k) {
       merged.stages[k] = Object.assign({}, base.stages[k], merged.stages[k] || {});
@@ -133,10 +142,26 @@
     return String(pin || "") === PARENT_PIN;
   }
 
-  function markIntroDone() {
+  function markLabDone(labId) {
     const m = getActiveMember();
-    m.introDone = true;
+    if (!Array.isArray(m.completedLabs)) m.completedLabs = [];
+    let isFirst = false;
+    if (m.completedLabs.indexOf(labId) === -1) {
+      m.completedLabs.push(labId);
+      isFirst = true;
+    }
     save();
+    return { isFirst: isFirst };
+  }
+
+  function isLabDone(labId, member) {
+    const m = member || getActiveMember();
+    return Array.isArray(m.completedLabs) && m.completedLabs.indexOf(labId) !== -1;
+  }
+
+  function countClearedLabs(member) {
+    const m = member || getActiveMember();
+    return Array.isArray(m.completedLabs) ? m.completedLabs.length : 0;
   }
 
   function recordStageClear(stageId, mode, usedHint) {
@@ -154,9 +179,9 @@
     save();
   }
 
-  function countClearedBadges(member) {
+  function countClearedTotal(member) {
     const m = member || getActiveMember();
-    let count = 0;
+    let count = countClearedLabs(m);
     Object.keys(m.stages || {}).forEach(function (k) {
       const s = m.stages[k];
       if (s && s.naviCleared > 0) count += 1;
@@ -175,8 +200,10 @@
     renameActiveMember: renameActiveMember,
     deleteActiveMember: deleteActiveMember,
     verifyParentPin: verifyParentPin,
-    markIntroDone: markIntroDone,
+    markLabDone: markLabDone,
+    isLabDone: isLabDone,
+    countClearedLabs: countClearedLabs,
     recordStageClear: recordStageClear,
-    countClearedBadges: countClearedBadges
+    countClearedTotal: countClearedTotal
   };
 })(window);
