@@ -1,18 +1,18 @@
 /* ==========================================================================
    js/main.js
-   図解マスター：第1章 面積の分割・等積変形 メインコントローラ
+   図解マスター：図形実験室 ＆ 第1章 面積の分割・等積変形 メインコントローラ（v2）
    ========================================================================== */
 
 (function (global) {
   "use strict";
 
-  let introSlideIdx = 0;
   let activeStage = null;
   let activeInstance = null;
   let activeMode = "navi"; /* "navi" | "solo" */
   let stepIndex = 0;
   let diagramReveal = 0;
   let diagramMoved = false;
+  let stepExpFlags = {};
   let dominoLogs = [];
   let soloHintStep = 0;
   let numericInput = "";
@@ -45,7 +45,7 @@
     toastTimer = global.setTimeout(function () { el.hidden = true; }, 2600);
   }
 
-  /* 軽量WebAudio効果音（外部ファイル不要） */
+  /* 軽量WebAudio効果音 */
   function playTone(freq, durationSec, type, gainVal) {
     try {
       const AC = global.AudioContext || global.webkitAudioContext;
@@ -91,7 +91,7 @@
   }
 
   /* ----------------------------------------------------------------------
-     ホーム画面描画
+     ホーム画面描画（全6ラボ実験室 ＋ 第1章4ステージ ＋ メンバー切替）
      ---------------------------------------------------------------------- */
   function renderHome() {
     const st = global.ZukeiStore.getStore();
@@ -100,12 +100,10 @@
     const nameEl = document.getElementById("topbar-member-name");
     const starEl = document.getElementById("topbar-stars");
     if (nameEl) nameEl.textContent = m.name;
-    if (starEl) starEl.textContent = global.ZukeiStore.countClearedBadges(m) + " / 8";
+    if (starEl) starEl.textContent = global.ZukeiStore.countClearedTotal(m) + " / 14";
 
-    const introStatus = document.getElementById("home-intro-status");
-    if (introStatus) {
-      introStatus.textContent = m.introDone ? "受講済" : "未受講";
-      introStatus.classList.toggle("is-green", Boolean(m.introDone));
+    if (global.ZukeiLabs) {
+      global.ZukeiLabs.renderHomeGrid(m, openLabScreen);
     }
 
     const listEl = document.getElementById("home-stage-list");
@@ -133,7 +131,7 @@
           "</div>" +
           '<div class="stage-action-grid">' +
           '<button type="button" class="stage-mode-btn is-navi" data-stage="' + esc(stage.id) + '" data-mode="navi">' +
-          "ナビつき練習<span>答えまで順番にガイド</span>" +
+          "作戦＆ナビ<span>全体像を見て順番に解く</span>" +
           "</button>" +
           '<button type="button" class="stage-mode-btn is-solo" data-stage="' + esc(stage.id) + '" data-mode="solo">' +
           "自力チャレンジ<span>数値替え本番（ヒント3段）</span>" +
@@ -146,7 +144,10 @@
       listEl.onclick = function (ev) {
         const btn = ev.target.closest("button[data-stage]");
         if (!btn) return;
-        startStage(btn.getAttribute("data-stage"), btn.getAttribute("data-mode"));
+        const sid = btn.getAttribute("data-stage");
+        const mode = btn.getAttribute("data-mode");
+        if (mode === "navi") openBriefingScreen(sid);
+        else startStage(sid, "solo");
       };
     }
 
@@ -172,41 +173,116 @@
   }
 
   /* ----------------------------------------------------------------------
-     Step 0：武器の伝授（3枚スライド入門）
+     図形実験室（全6ラボ）起動＆ミニ復習モーダル
      ---------------------------------------------------------------------- */
-  function openIntro() {
-    introSlideIdx = 0;
-    showScreen("screen-intro");
-    renderIntroSlide();
+  function openLabScreen(labId) {
+    if (!global.ZukeiLabs) return;
+    showScreen("screen-lab");
+    global.ZukeiLabs.openLab(labId, {
+      onLabCleared: function (lab) {
+        playClearSound();
+        showToast("Lab " + lab.num + "「" + lab.shortTitle + "」を習得しました！");
+      },
+      onWrong: function () {
+        playNgSound();
+      },
+      onOpenLab: function (nextId) {
+        openLabScreen(nextId);
+      },
+      onExit: function () {
+        showScreen("screen-home");
+        renderHome();
+      }
+    });
   }
 
-  function renderIntroSlide() {
-    const slides = global.ZukeiAreaData.INTRO_SLIDES;
-    const s = slides[introSlideIdx];
-    const body = document.getElementById("intro-slide-body");
-    const prevBtn = document.getElementById("btn-intro-prev");
-    const nextBtn = document.getElementById("btn-intro-next");
+  function openLabRefModal(labId) {
+    if (!global.ZukeiLabs) return;
+    const lab = global.ZukeiLabs.getLabById(labId);
+    const modal = document.getElementById("modal-lab-ref");
+    const badge = document.getElementById("lab-ref-badge");
+    const title = document.getElementById("lab-ref-title");
+    const body = document.getElementById("lab-ref-body");
+    if (!modal || !lab) return;
 
-    document.querySelectorAll("#intro-stepper .step-tab").forEach(function (tab, idx) {
-      tab.classList.toggle("is-active", idx === introSlideIdx);
-    });
-
-    if (body && s) {
-      body.innerHTML =
-        '<h3 class="intro-heading">' + esc(s.heading) + "</h3>" +
-        s.svg +
-        '<p class="intro-text">' + esc(s.text) + "</p>" +
-        '<div class="intro-point-box">' + esc(s.point) + "</div>";
-    }
-
-    if (prevBtn) prevBtn.disabled = introSlideIdx === 0;
-    if (nextBtn) {
-      nextBtn.textContent = introSlideIdx < slides.length - 1 ? "つぎへ ＞" : "武器を身につけた！ホームへ";
-    }
+    if (badge) badge.textContent = "Lab " + lab.num + " ｜ 実験室メモ";
+    if (title) title.textContent = lab.title;
+    if (body) body.innerHTML = global.ZukeiLabs.renderRefModalContent(labId);
+    modal.hidden = false;
   }
 
   /* ----------------------------------------------------------------------
-     プレイ画面：開始・図解描画・折り返しアニメーション
+     作戦ブリーフィング画面（解き方の全体像・使う知識A/B/C）
+     ---------------------------------------------------------------------- */
+  function buildKnowledgeChipsHtml(labIds) {
+    const labels = ["知識A", "知識B", "知識C"];
+    return (labIds || [])
+      .map(function (lid, idx) {
+        const lab = global.ZukeiLabs ? global.ZukeiLabs.getLabById(lid) : null;
+        if (!lab) return "";
+        const done = global.ZukeiStore && global.ZukeiStore.isLabDone(lid);
+        return (
+          '<button type="button" class="knowledge-chip-btn" data-ref-lab="' + esc(lid) + '">' +
+          '<span class="knowledge-chip-main">' +
+          '<span class="knowledge-chip-title">【' + labels[idx] + "】Lab " + lab.num + "：" + esc(lab.shortTitle) + (done ? "（習得済）" : "") + "</span>" +
+          '<span class="knowledge-chip-sub">' + esc(lab.desc) + "</span>" +
+          "</span>" +
+          '<span class="knowledge-chip-arrow">復習 ＞</span>' +
+          "</button>"
+        );
+      })
+      .join("");
+  }
+
+  function openBriefingScreen(stageId) {
+    activeStage = global.ZukeiAreaData.getStageById(stageId);
+    const b = activeStage.briefing;
+    const previewInst = activeStage.buildInstance("navi", null);
+
+    document.getElementById("briefing-badge").textContent = "Stage " + activeStage.num + " ｜ 作戦ブリーフィング";
+    document.getElementById("briefing-stage-title").textContent = activeStage.title;
+    document.getElementById("briefing-preview-svg").innerHTML = activeStage.renderSvg(previewInst.params, { reveal: 0, moved: false });
+    document.getElementById("briefing-feature").textContent = b.feature;
+
+    const kList = document.getElementById("briefing-knowledge-list");
+    kList.innerHTML = buildKnowledgeChipsHtml(b.labIds);
+    kList.onclick = function (ev) {
+      const btn = ev.target.closest("button[data-ref-lab]");
+      if (btn) openLabRefModal(btn.getAttribute("data-ref-lab"));
+    };
+
+    const rList = document.getElementById("briefing-roadmap");
+    rList.innerHTML = b.roadmap.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("");
+
+    document.getElementById("btn-briefing-start").onclick = function () {
+      startStage(stageId, "navi");
+    };
+
+    showScreen("screen-briefing");
+  }
+
+  function openBriefingRefModal() {
+    if (!activeStage || !activeStage.briefing) return;
+    const b = activeStage.briefing;
+    const modal = document.getElementById("modal-briefing-ref");
+    const body = document.getElementById("briefing-ref-body");
+    if (!modal || !body) return;
+
+    body.innerHTML =
+      '<div class="briefing-block"><h3 class="briefing-label">1. この図形の特徴</h3><p class="briefing-text">' + esc(b.feature) + "</p></div>" +
+      '<div class="briefing-block"><h3 class="briefing-label">2. 使う大切な知識</h3><div class="knowledge-chip-list">' + buildKnowledgeChipsHtml(b.labIds) + "</div></div>" +
+      '<div class="briefing-block is-roadmap"><h3 class="briefing-label">3. ゴールまでのあらすじ</h3><ol class="briefing-roadmap-list">' +
+      b.roadmap.map(function (line) { return "<li>" + esc(line) + "</li>"; }).join("") + "</ol></div>";
+
+    body.onclick = function (ev) {
+      const btn = ev.target.closest("button[data-ref-lab]");
+      if (btn) openLabRefModal(btn.getAttribute("data-ref-lab"));
+    };
+    modal.hidden = false;
+  }
+
+  /* ----------------------------------------------------------------------
+     プレイ画面：開始・図解描画・折り返しアニメーション・ミニ実験
      ---------------------------------------------------------------------- */
   function startStage(stageId, mode) {
     activeStage = global.ZukeiAreaData.getStageById(stageId);
@@ -217,20 +293,25 @@
     lastParamByStage[stageId] = activeInstance.paramKey;
 
     stepIndex = 0;
-    diagramReveal = 0;
     diagramMoved = false;
+    stepExpFlags = {};
     dominoLogs = [];
     soloHintStep = 0;
     numericInput = "";
     inputLocked = false;
 
-    /* 手書きメモ初期化 */
+    /* ナビつき練習はステップ1の revealDuring を最初から反映（ハイライト遅延バグ防止） */
+    diagramReveal = activeMode === "navi" && activeInstance.steps[0]
+      ? activeInstance.steps[0].revealDuring
+      : 0;
+
     setScratchpadEnabled(false);
     if (global.ZukeiScratchpad) global.ZukeiScratchpad.clear();
 
     const modeBadge = document.getElementById("play-mode-badge");
     const titleEl = document.getElementById("play-stage-title");
     const probEl = document.getElementById("play-problem-text");
+    const briefBtn = document.getElementById("btn-play-briefing");
 
     if (modeBadge) {
       modeBadge.textContent = activeMode === "navi" ? "ナビつき練習" : "自力チャレンジ";
@@ -238,6 +319,7 @@
     }
     if (titleEl) titleEl.textContent = "Stage " + activeStage.num + "：" + activeStage.title;
     if (probEl) probEl.textContent = activeInstance.problemText;
+    if (briefBtn) briefBtn.hidden = activeMode !== "navi";
 
     showScreen("screen-play");
     renderDiagram(false);
@@ -250,7 +332,7 @@
 
   function renderDiagram(shouldAnimateFold) {
     const host = document.getElementById("diagram-svg-host");
-    const replayBtn = document.getElementById("btn-replay-anim");
+    const expToolBtn = document.getElementById("btn-stage-experiment");
     if (!host || !activeStage || !activeInstance) return;
 
     if (foldAnimRaf) {
@@ -261,11 +343,26 @@
     const renderMoved = shouldAnimateFold ? false : diagramMoved;
     host.innerHTML = activeStage.renderSvg(activeInstance.params, {
       reveal: diagramReveal,
-      moved: renderMoved
+      moved: renderMoved,
+      expFlags: stepExpFlags
     });
 
-    if (replayBtn) {
-      replayBtn.hidden = !(activeStage.hasAnim && diagramMoved);
+    /* ツールバー右側のクイック実験／動き再生ボタン制御 */
+    if (expToolBtn) {
+      const curStep = activeMode === "navi" ? activeInstance.steps[stepIndex] : null;
+      if (curStep && curStep.experiment) {
+        expToolBtn.hidden = false;
+        const done = Boolean(stepExpFlags[curStep.experiment.key]);
+        expToolBtn.textContent = done ? "もとに戻す" : curStep.experiment.buttonLabel;
+        expToolBtn.onclick = function () { toggleStepExperiment(curStep.experiment); };
+      } else if (activeStage.hasAnim && diagramMoved) {
+        expToolBtn.hidden = false;
+        expToolBtn.textContent = "折り返し再生";
+        expToolBtn.onclick = function () { renderDiagram(true); };
+      } else {
+        expToolBtn.hidden = true;
+        expToolBtn.onclick = null;
+      }
     }
 
     if (shouldAnimateFold && diagramMoved) {
@@ -277,7 +374,15 @@
     });
   }
 
-  /* 対角線ACを軸に紙をパタンと折り返すアニメーション（全ブラウザ対応SVG属性補間） */
+  function toggleStepExperiment(expDef) {
+    if (!expDef) return;
+    const nextVal = !stepExpFlags[expDef.key];
+    stepExpFlags[expDef.key] = nextVal;
+    playTone(nextVal ? 660 : 440, 0.1, "triangle", 0.07);
+    renderDiagram(false);
+    renderPlayWorkArea();
+  }
+
   function runFoldAnimation() {
     const piece = document.getElementById("anim-fold-piece");
     if (!piece) return;
@@ -289,7 +394,7 @@
     function tick(now) {
       const t = Math.min(1, (now - start) / duration);
       const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const sy = 1 - 2 * ease; /* 1 -> 0 -> -1 */
+      const sy = 1 - 2 * ease;
       piece.setAttribute("transform", "rotate(45) scale(1, " + sy.toFixed(4) + ") rotate(-45)");
 
       if (t >= 0.5) {
@@ -351,11 +456,31 @@
       const step = activeInstance.steps[stepIndex];
       if (!step) return;
 
+      /* 実験室ミニ復習リンク */
+      const labObj = step.labId && global.ZukeiLabs ? global.ZukeiLabs.getLabById(step.labId) : null;
+      const labBtnHtml = labObj
+        ? '<button type="button" class="step-lab-link" data-step-lab="' + esc(labObj.id) + '">Lab ' + labObj.num + "「" + esc(labObj.shortTitle) + "」を確認</button>"
+        : "";
+
+      /* ステップ内ミニ実験ボックス（高さ線・4枚合体・鏡写し） */
+      let expHtml = "";
+      if (step.experiment) {
+        const done = Boolean(stepExpFlags[step.experiment.key]);
+        expHtml =
+          '<div class="step-exp-prompt-box">' +
+          '<button type="button" id="btn-inline-step-exp" class="primary-btn ' + (done ? "" : "is-orange") + '">' +
+          esc(done ? step.experiment.doneLabel + "（もとに戻す）" : step.experiment.buttonLabel) +
+          "</button>" +
+          (done ? '<p class="step-sub-guide" style="color:#9a3412;font-weight:bold;">' + esc(step.experiment.note) + "</p>" : "") +
+          "</div>";
+      }
+
       if (step.type === "choice") {
         if (dock) dock.hidden = true;
         stepCard.innerHTML =
-          '<span class="step-kicker">' + esc(step.kicker) + "</span>" +
+          '<div class="step-top-row"><span class="step-kicker">' + esc(step.kicker) + "</span>" + labBtnHtml + "</div>" +
           '<p class="step-prompt">' + esc(step.prompt) + "</p>" +
+          expHtml +
           '<p class="step-sub-guide">' + esc(step.subGuide) + "</p>" +
           '<div class="choice-grid">' +
           step.choices
@@ -364,26 +489,36 @@
             })
             .join("") +
           "</div>";
-
-        stepCard.onclick = function (ev) {
-          if (inputLocked) return;
-          const btn = ev.target.closest("button[data-choice-idx]");
-          if (!btn) return;
-          const idx = Number(btn.getAttribute("data-choice-idx"));
-          handleChoiceAnswer(step, step.choices[idx]);
-        };
       } else {
         if (dock) dock.hidden = false;
-        stepCard.onclick = null;
         stepCard.innerHTML =
-          '<span class="step-kicker">' + esc(step.kicker) + "</span>" +
+          '<div class="step-top-row"><span class="step-kicker">' + esc(step.kicker) + "</span>" + labBtnHtml + "</div>" +
           '<p class="step-prompt">' + esc(step.prompt) + "</p>" +
+          expHtml +
           '<p class="step-sub-guide">' + esc(step.subGuide) + "</p>" +
           '<div class="answer-display-row">' +
           '<div id="play-answer-slot" class="answer-slot">' + esc(numericInput || "？") + "</div>" +
           '<span class="answer-unit">' + esc(step.unit || "cm²") + "</span>" +
           "</div>";
       }
+
+      stepCard.onclick = function (ev) {
+        const labBtn = ev.target.closest("button[data-step-lab]");
+        if (labBtn) {
+          openLabRefModal(labBtn.getAttribute("data-step-lab"));
+          return;
+        }
+        const expBtn = ev.target.closest("#btn-inline-step-exp");
+        if (expBtn && step.experiment) {
+          toggleStepExperiment(step.experiment);
+          return;
+        }
+        if (inputLocked || step.type !== "choice") return;
+        const chBtn = ev.target.closest("button[data-choice-idx]");
+        if (!chBtn) return;
+        const idx = Number(chBtn.getAttribute("data-choice-idx"));
+        handleChoiceAnswer(step, step.choices[idx]);
+      };
     } else {
       /* 自力チャレンジモード */
       if (dominoBar) dominoBar.hidden = true;
@@ -408,7 +543,7 @@
       stepCard.innerHTML =
         '<span class="step-kicker">自力チャレンジ ｜ 紙と鉛筆で計算して答えよう</span>' +
         '<p class="step-prompt">かげをつけた部分の面積は何 ' + esc(activeInstance.unit) + " ですか？</p>" +
-        '<p class="step-sub-guide">必要なら図の上の「書き込みメモ」で補助線を引いて考えてみよう。</p>' +
+        '<p class="step-sub-guide">必要なら図の上の「メモ」で補助線を引いて考えてみよう。</p>' +
         '<div class="answer-display-row">' +
         '<div id="play-answer-slot" class="answer-slot">' + esc(numericInput || "？") + "</div>" +
         '<span class="answer-unit">' + esc(activeInstance.unit) + "</span>" +
@@ -448,14 +583,13 @@
 
     const shouldAnimFold = Boolean(step.triggerFold && !diagramMoved);
     if (step.triggerFold) diagramMoved = true;
-    if (typeof step.revealAfter === "number" && step.revealAfter > diagramReveal) {
-      diagramReveal = step.revealAfter;
+
+    if (shouldAnimFold) {
+      renderDiagram(true);
     }
+    showFeedback(true, "正解！つぎのステップへ進もう。");
 
-    renderDiagram(shouldAnimFold);
-    showFeedback(true, "正解！図に書き込んだよ。");
-
-    const waitMs = shouldAnimFold ? 1150 : 650;
+    const waitMs = shouldAnimFold ? 1150 : 620;
     global.setTimeout(function () {
       inputLocked = false;
       numericInput = "";
@@ -463,6 +597,9 @@
       if (stepIndex >= activeInstance.steps.length) {
         finishStage();
       } else {
+        const nextStep = activeInstance.steps[stepIndex];
+        diagramReveal = nextStep.revealDuring;
+        renderDiagram(false);
         renderPlayWorkArea();
       }
     }, waitMs);
@@ -545,6 +682,10 @@
       diagramMoved = true;
       animateNow = true;
     }
+    if (soloHintStep >= 2) {
+      stepExpFlags.showHeight = true;
+      stepExpFlags.mirror30 = true;
+    }
 
     playTone(520, 0.09, "sine", 0.06);
     renderDiagram(animateNow);
@@ -559,9 +700,6 @@
     global.ZukeiStore.recordStageClear(activeStage.id, activeMode, usedHint);
     playClearSound();
 
-    diagramReveal = 4;
-    if (activeStage.hasAnim) diagramMoved = true;
-
     const badgeEl = document.getElementById("clear-badge");
     const titleEl = document.getElementById("clear-title");
     const subEl = document.getElementById("clear-sub");
@@ -572,7 +710,7 @@
     if (badgeEl) {
       badgeEl.textContent =
         activeMode === "navi"
-          ? "ナビつき練習クリア！"
+          ? "作戦＆ナビクリア！"
           : usedHint
             ? "自力チャレンジクリア！"
             : "ノーヒント自力制覇！";
@@ -581,7 +719,7 @@
     if (subEl) {
       subEl.textContent =
         activeMode === "navi"
-          ? "解き方の順番がつかめたね！次は数字を変えた「自力チャレンジ」に挑戦してみよう。"
+          ? "解き方の根拠がつかめたね！次は数字を変えた「自力チャレンジ」に挑戦してみよう。"
           : usedHint
             ? "ヒントを活かして解き切ったね！次はノーヒントで別数値に挑戦してみよう。"
             : "見事ノーヒントで解き切りました！この型は完全に自分の武器になったね。";
@@ -589,8 +727,9 @@
 
     if (diagHost) {
       diagHost.innerHTML = activeStage.renderSvg(activeInstance.params, {
-        reveal: 4,
-        moved: activeStage.hasAnim
+        reveal: 5,
+        moved: Boolean(activeStage.hasAnim),
+        expFlags: { showHeight: true, mirror30: true }
       });
     }
 
@@ -609,8 +748,8 @@
         const nextStage = global.ZukeiAreaData.STAGES.find(function (s) { return s.num === activeStage.num + 1; });
         if (nextStage) {
           soloBtn.hidden = false;
-          soloBtn.textContent = "次の Stage " + nextStage.num + "（ナビつき練習）へ進む";
-          soloBtn.onclick = function () { startStage(nextStage.id, "navi"); };
+          soloBtn.textContent = "次の Stage " + nextStage.num + "（作戦ブリーフィング）へ進む";
+          soloBtn.onclick = function () { openBriefingScreen(nextStage.id); };
         } else {
           soloBtn.hidden = true;
         }
@@ -629,7 +768,7 @@
     const lbl = document.getElementById("pad-toggle-label");
     const tools = document.getElementById("pad-tools");
     if (btn) btn.setAttribute("aria-pressed", padEnabled ? "true" : "false");
-    if (lbl) lbl.textContent = padEnabled ? "書き込みメモ：ON" : "書き込みメモ：OFF";
+    if (lbl) lbl.textContent = padEnabled ? "メモ：ON" : "メモ：OFF";
     if (tools) tools.hidden = !padEnabled;
     if (global.ZukeiScratchpad) {
       global.ZukeiScratchpad.setColor(padColor);
@@ -686,38 +825,12 @@
   function bindEvents() {
     document.getElementById("btn-topbar-member").onclick = openSettings;
     document.getElementById("btn-open-settings").onclick = openSettings;
-    document.getElementById("btn-open-intro").onclick = openIntro;
 
-    document.getElementById("btn-intro-exit").onclick = function () {
+    document.getElementById("btn-briefing-back").onclick = function () {
       showScreen("screen-home");
       renderHome();
     };
-    document.getElementById("intro-stepper").onclick = function (ev) {
-      const btn = ev.target.closest("button[data-slide]");
-      if (!btn) return;
-      introSlideIdx = Number(btn.getAttribute("data-slide")) || 0;
-      renderIntroSlide();
-    };
-    document.getElementById("btn-intro-prev").onclick = function () {
-      if (introSlideIdx > 0) {
-        introSlideIdx -= 1;
-        renderIntroSlide();
-      }
-    };
-    document.getElementById("btn-intro-next").onclick = function () {
-      const total = global.ZukeiAreaData.INTRO_SLIDES.length;
-      if (introSlideIdx < total - 1) {
-        introSlideIdx += 1;
-        renderIntroSlide();
-      } else {
-        global.ZukeiStore.markIntroDone();
-        playOkSound();
-        showScreen("screen-home");
-        renderHome();
-        showToast("Step 0「3つの武器」を受講完了しました！");
-      }
-    };
-
+    document.getElementById("btn-play-briefing").onclick = openBriefingRefModal;
     document.getElementById("btn-play-quit").onclick = function () {
       showScreen("screen-home");
       renderHome();
@@ -744,11 +857,6 @@
     };
     document.getElementById("btn-pad-clear").onclick = function () {
       if (global.ZukeiScratchpad) global.ZukeiScratchpad.clear();
-    };
-    document.getElementById("btn-replay-anim").onclick = function () {
-      if (activeStage && activeStage.hasAnim) {
-        renderDiagram(true);
-      }
     };
 
     document.getElementById("play-keypad").onclick = function (ev) {
@@ -815,6 +923,12 @@
     };
     document.getElementById("btn-close-pin").onclick = function () {
       document.getElementById("modal-pin").hidden = true;
+    };
+    document.getElementById("btn-close-lab-ref").onclick = function () {
+      document.getElementById("modal-lab-ref").hidden = true;
+    };
+    document.getElementById("btn-close-briefing-ref").onclick = function () {
+      document.getElementById("modal-briefing-ref").hidden = true;
     };
   }
 
