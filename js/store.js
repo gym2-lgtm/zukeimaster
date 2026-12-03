@@ -1,6 +1,6 @@
 /* ==========================================================================
    js/store.js
-   図解マスター：メンバー管理・全6ラボ＆ステージ進捗保存・保護者パス（1192296）
+   図解マスター：メンバー管理・全15ラボ＆ステージ進捗保存・保護者パス（1192296）
    ========================================================================== */
 
 (function (global) {
@@ -36,7 +36,7 @@
   function createDefaultStore() {
     const m1 = createMember("m_1", "プレイヤー1");
     return {
-      version: 2,
+      version: 3,
       activeMemberId: m1.id,
       members: [m1]
     };
@@ -47,8 +47,8 @@
     const merged = Object.assign({}, base, raw);
     merged.completedLabs = Array.isArray(raw.completedLabs) ? uniqueList(raw.completedLabs) : [];
     merged.stages = Object.assign({}, base.stages, raw.stages || {});
-    Object.keys(base.stages).forEach(function (k) {
-      merged.stages[k] = Object.assign({}, base.stages[k], merged.stages[k] || {});
+    Object.keys(merged.stages).forEach(function (k) {
+      merged.stages[k] = Object.assign({ naviCleared: 0, soloCleared: 0, noHintCleared: 0 }, merged.stages[k] || {});
     });
     return merged;
   }

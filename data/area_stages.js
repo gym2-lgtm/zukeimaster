@@ -1,9 +1,6 @@
 /* ==========================================================================
    data/area_stages.js
-   図解マスター：第1章 面積の分割・等積変形（v2）
-   - 全4ステージ：作戦ブリーフィング（特徴・使う知識・あらすじ）
-   - 質問と同時に図が光る revealDuring 設計
-   - 根拠を子ども自身が確かめるミニ実験ギミック内蔵（三平方の定理不使用）
+   図解マスター：第1章 面積の分割・等積変形（既存4ステージ・新章構成対応）
    ========================================================================== */
 
 (function (global) {
@@ -20,27 +17,17 @@
     return src[Math.floor(Math.random() * src.length)];
   }
 
-  /* ----------------------------------------------------------------------
-     Stage 1：正六角形の「18等分・ケーキカット」
-     ---------------------------------------------------------------------- */
   function renderHex18Svg(params, state) {
     const rev = state ? state.reveal || 0 : 0;
     const exp = (state && state.expFlags) || {};
     const showHeight = Boolean(exp.showHeight) || rev >= 3;
 
-    const cx = 180;
-    const cy = 136;
-    const R = 104;
-    const deg = Math.PI / 180;
-
-    /* 頂点 A(上)〜F(右上) 反時計回り: -90, -150, -210, -270, -330, -30 */
+    const cx = 180, cy = 136, R = 104, deg = Math.PI / 180;
     const angles = [-90, -150, -210, -270, -330, -30];
     const V = angles.map(function (a) {
       return { x: cx + R * Math.cos(a * deg), y: cy + R * Math.sin(a * deg) };
     });
     const labels = ["A", "B", "C", "D", "E", "F"];
-
-    /* 内側の小さい正六角形の頂点（V[1](B)とV[5](F)と同じ y=84 上に P[0], P[5] が乗る） */
     const rIn = R / Math.sqrt(3);
     const inAngles = [-120, -180, -240, -300, 0, -60];
     const P = inAngles.map(function (a) {
@@ -51,77 +38,52 @@
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 272" role="img" aria-label="正六角形の星形分割図">';
     svg += '<rect x="1" y="1" width="358" height="270" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* 外側の大六角形 */
     svg += '<polygon points="' + V.map(pt).join(" ") + '" fill="#ffffff" stroke="#0f2942" stroke-width="2" />';
-
-    /* かげ①：内側の正六角形 */
     svg += '<polygon points="' + P.map(pt).join(" ") + '" fill="#94a3b8" fill-opacity="' + (rev === 2 ? "0.28" : "0.52") + '" stroke="#334155" stroke-width="1.2" />';
 
-    /* かげ②：外側の細い三角形6個 */
     for (let i = 0; i < 6; i++) {
       const next = (i + 1) % 6;
       const isFocus = rev >= 2 && i === 0;
       const fillCol = isFocus ? "#fb923c" : "#94a3b8";
       const fillOp = isFocus ? "0.78" : (rev === 2 ? "0.25" : "0.52");
-      svg +=
-        '<polygon points="' + pt(V[i]) + " " + pt(V[next]) + " " + pt(P[i]) +
-        '" fill="' + fillCol + '" fill-opacity="' + fillOp + '" stroke="#334155" stroke-width="1" />';
+      svg += '<polygon points="' + pt(V[i]) + " " + pt(V[next]) + " " + pt(P[i]) + '" fill="' + fillCol + '" fill-opacity="' + fillOp + '" stroke="#334155" stroke-width="1" />';
     }
 
-    /* 六芒星の対角線（ACE と BDF） */
     svg += '<polygon points="' + [V[0], V[2], V[4]].map(pt).join(" ") + '" fill="none" stroke="#0f2942" stroke-width="1.8" />';
     svg += '<polygon points="' + [V[1], V[3], V[5]].map(pt).join(" ") + '" fill="none" stroke="#0f2942" stroke-width="1.8" />';
 
-    /* rev >= 1：中心から内側正六角形へのケーキカット補助線（6等分） */
     if (rev >= 1) {
       for (let i = 0; i < 6; i++) {
-        svg +=
-          '<line x1="' + cx + '" y1="' + cy + '" x2="' + P[i].x.toFixed(1) + '" y2="' + P[i].y.toFixed(1) +
-          '" stroke="#1976d2" stroke-width="2" stroke-dasharray="4 3" />';
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + P[i].x.toFixed(1) + '" y2="' + P[i].y.toFixed(1) + '" stroke="#1976d2" stroke-width="2" stroke-dasharray="4 3" />';
       }
       svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#1976d2" />';
     }
 
-    /* rev >= 2：黄色の白い正三角形とオレンジの細い三角形を最初から強調 */
     if (rev >= 2) {
-      svg +=
-        '<polygon points="' + pt(V[0]) + " " + pt(P[0]) + " " + pt(P[5]) +
-        '" fill="#fde047" fill-opacity="0.78" stroke="#b45309" stroke-width="2" />';
-      /* 外側のオレンジ三角形の枠を強調 */
-      svg +=
-        '<polygon points="' + pt(V[0]) + " " + pt(V[1]) + " " + pt(P[0]) +
-        '" fill="none" stroke="#c2410c" stroke-width="2.2" />';
+      svg += '<polygon points="' + pt(V[0]) + " " + pt(P[0]) + " " + pt(P[5]) + '" fill="#fde047" fill-opacity="0.78" stroke="#b45309" stroke-width="2" />';
+      svg += '<polygon points="' + pt(V[0]) + " " + pt(V[1]) + " " + pt(P[0]) + '" fill="none" stroke="#c2410c" stroke-width="2.2" />';
     }
 
-    /* 実験ボタン押下（または Step 3以降）：同じ長さの底辺＋共通の高さの垂線を表示 */
     if (rev >= 2 && showHeight) {
-      const yLine = P[0].y; /* 84.0 */
-      /* 同じ長さの底辺 B-P[0] と P[0]-P[5] を赤線で強調＋チョンチョン印 */
+      const yLine = P[0].y;
       svg += '<line x1="' + V[1].x.toFixed(1) + '" y1="' + yLine.toFixed(1) + '" x2="' + P[5].x.toFixed(1) + '" y2="' + yLine.toFixed(1) + '" stroke="#dc2626" stroke-width="3.2" />';
       const mid1 = (V[1].x + P[0].x) / 2;
       const mid2 = (P[0].x + P[5].x) / 2;
       svg += '<line x1="' + mid1.toFixed(1) + '" y1="' + (yLine - 6).toFixed(1) + '" x2="' + mid1.toFixed(1) + '" y2="' + (yLine + 6).toFixed(1) + '" stroke="#dc2626" stroke-width="2.4" />';
       svg += '<line x1="' + mid2.toFixed(1) + '" y1="' + (yLine - 6).toFixed(1) + '" x2="' + mid2.toFixed(1) + '" y2="' + (yLine + 6).toFixed(1) + '" stroke="#dc2626" stroke-width="2.4" />';
-
-      /* 頂点Aから底辺の延長線へ青い高さの垂線 */
       svg += '<line x1="' + cx + '" y1="' + V[0].y.toFixed(1) + '" x2="' + cx + '" y2="' + yLine.toFixed(1) + '" stroke="#1976d2" stroke-width="2.6" stroke-dasharray="4 2" />';
       svg += '<rect x="' + (cx - 8) + '" y="' + (yLine - 8).toFixed(1) + '" width="8" height="8" fill="none" stroke="#1976d2" stroke-width="1.6" />';
-
       svg += '<text x="' + (cx + 28) + '" y="62" font-size="11" font-weight="bold" fill="#1d4ed8">共通の高さ</text>';
       svg += '<text x="' + mid1.toFixed(1) + '" y="' + (yLine + 16).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626">底辺同じ</text>';
       svg += '<text x="' + mid2.toFixed(1) + '" y="' + (yLine + 16).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#dc2626">底辺同じ</text>';
     }
 
-    /* rev >= 4：1個分の面積ラベル */
     if (rev >= 4) {
       const unitArea = params.totalArea / 18;
-      svg +=
-        '<rect x="112" y="122" width="136" height="28" rx="6" fill="#ffffff" fill-opacity="0.95" stroke="#1976d2" stroke-width="1.8" />' +
-        '<text x="180" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">1個 ＝ ' + fmt(unitArea) + " cm²</text>";
+      svg += '<rect x="112" y="122" width="136" height="28" rx="6" fill="#ffffff" fill-opacity="0.95" stroke="#1976d2" stroke-width="1.8" />';
+      svg += '<text x="180" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">1個 ＝ ' + fmt(unitArea) + " cm²</text>";
     }
 
-    /* 頂点ラベル */
     for (let i = 0; i < 6; i++) {
       const lx = cx + (R + 15) * Math.cos(angles[i] * deg);
       const ly = cy + (R + 15) * Math.sin(angles[i] * deg) + 5;
@@ -133,19 +95,12 @@
     return svg;
   }
 
-  /* ----------------------------------------------------------------------
-     Stage 2：正八角形の「直径カット＆等積変形」
-     ---------------------------------------------------------------------- */
   function renderOct8Svg(params, state) {
     const rev = state ? state.reveal || 0 : 0;
     const exp = (state && state.expFlags) || {};
     const showHeight = Boolean(exp.showHeight) || rev >= 3;
 
-    const cx = 180;
-    const cy = 136;
-    const R = 102;
-    const deg = Math.PI / 180;
-
+    const cx = 180, cy = 136, R = 102, deg = Math.PI / 180;
     const angles = [-90, -135, -180, -225, -270, -315, 0, -45];
     const labels = ["A", "B", "C", "D", "E", "F", "G", "H"];
     const V = angles.map(function (a) {
@@ -156,37 +111,21 @@
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 272" role="img" aria-label="正八角形の面積図">';
     svg += '<rect x="1" y="1" width="358" height="270" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* 正八角形全体 */
     svg += '<polygon points="' + V.map(pt).join(" ") + '" fill="#ffffff" stroke="#0f2942" stroke-width="2" />';
-
-    /* かげ：四角形ABCD */
     svg += '<polygon points="' + [V[0], V[1], V[2], V[3]].map(pt).join(" ") + '" fill="#94a3b8" fill-opacity="0.58" stroke="#0f2942" stroke-width="2" />';
 
-    /* rev >= 1：中心Oから8等分ケーキカット＋直径AE */
     if (rev >= 1) {
       for (let i = 0; i < 8; i++) {
-        svg +=
-          '<line x1="' + cx + '" y1="' + cy + '" x2="' + V[i].x.toFixed(1) + '" y2="' + V[i].y.toFixed(1) +
-          '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" />';
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + V[i].x.toFixed(1) + '" y2="' + V[i].y.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" />';
       }
-      svg +=
-        '<line x1="' + V[0].x.toFixed(1) + '" y1="' + V[0].y.toFixed(1) +
-        '" x2="' + V[4].x.toFixed(1) + '" y2="' + V[4].y.toFixed(1) +
-        '" stroke="#1976d2" stroke-width="3" />';
+      svg += '<line x1="' + V[0].x.toFixed(1) + '" y1="' + V[0].y.toFixed(1) + '" x2="' + V[4].x.toFixed(1) + '" y2="' + V[4].y.toFixed(1) + '" stroke="#1976d2" stroke-width="3" />';
       svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#1976d2" />';
       svg += '<text x="' + (cx + 12) + '" y="' + (cy + 5) + '" font-size="13" font-weight="bold" fill="#1976d2">O</text>';
     }
 
-    /* rev >= 2：△OAD（黄）と△ODE（オレンジ）を最初から強調＋OA＝OEの赤印 */
     if (rev >= 2) {
-      svg +=
-        '<polygon points="' + pt({ x: cx, y: cy }) + " " + pt(V[0]) + " " + pt(V[3]) +
-        '" fill="#fde047" fill-opacity="0.72" stroke="#b45309" stroke-width="2" />';
-      svg +=
-        '<polygon points="' + pt({ x: cx, y: cy }) + " " + pt(V[3]) + " " + pt(V[4]) +
-        '" fill="#fb923c" fill-opacity="0.72" stroke="#c2410c" stroke-width="2" />';
-      /* OA と OE の同じ長さ印（赤チョンチョン） */
+      svg += '<polygon points="' + pt({ x: cx, y: cy }) + " " + pt(V[0]) + " " + pt(V[3]) + '" fill="#fde047" fill-opacity="0.72" stroke="#b45309" stroke-width="2" />';
+      svg += '<polygon points="' + pt({ x: cx, y: cy }) + " " + pt(V[3]) + " " + pt(V[4]) + '" fill="#fb923c" fill-opacity="0.72" stroke="#c2410c" stroke-width="2" />';
       svg += '<line x1="' + cx + '" y1="' + V[0].y.toFixed(1) + '" x2="' + cx + '" y2="' + V[4].y.toFixed(1) + '" stroke="#dc2626" stroke-width="2.6" />';
       svg += '<line x1="173" y1="84" x2="187" y2="84" stroke="#dc2626" stroke-width="2.6" />';
       svg += '<line x1="173" y1="188" x2="187" y2="188" stroke="#dc2626" stroke-width="2.6" />';
@@ -194,9 +133,8 @@
       svg += '<text x="152" y="190" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">1切れ</text>';
     }
 
-    /* 実験ボタン押下（または Step 3以降）：点Dから直径AEへ共通の高さの垂線を表示 */
     if (rev >= 2 && showHeight) {
-      const dy = V[3].y; /* 208.1 */
+      const dy = V[3].y;
       svg += '<line x1="' + V[3].x.toFixed(1) + '" y1="' + dy.toFixed(1) + '" x2="' + cx + '" y2="' + dy.toFixed(1) + '" stroke="#1976d2" stroke-width="2.6" stroke-dasharray="4 2" />';
       svg += '<rect x="' + (cx - 9) + '" y="' + (dy - 9).toFixed(1) + '" width="9" height="9" fill="none" stroke="#1976d2" stroke-width="1.6" />';
       svg += '<text x="' + ((V[3].x + cx) / 2).toFixed(1) + '" y="' + (dy + 15).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">共通の高さ</text>';
@@ -204,16 +142,13 @@
       svg += '<text x="200" y="104" font-size="11" font-weight="bold" fill="#dc2626">→ 黄も1切れ！</text>';
     }
 
-    /* rev >= 4：1切れ分の面積＆引き算整理ラベル */
     if (rev >= 4) {
       const slice = params.totalArea / 8;
-      svg +=
-        '<rect x="196" y="114" width="148" height="58" rx="8" fill="#eff6ff" stroke="#1976d2" stroke-width="1.6" />' +
-        '<text x="270" y="134" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">1切れ ＝ ' + fmt(slice) + " cm²</text>" +
-        '<text x="270" y="156" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">左4切れ − 白2切れ</text>';
+      svg += '<rect x="196" y="114" width="148" height="58" rx="8" fill="#eff6ff" stroke="#1976d2" stroke-width="1.6" />';
+      svg += '<text x="270" y="134" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">1切れ ＝ ' + fmt(slice) + " cm²</text>";
+      svg += '<text x="270" y="156" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">左4切れ − 白2切れ</text>';
     }
 
-    /* 頂点ラベル */
     for (let i = 0; i < 8; i++) {
       const lx = cx + (R + 15) * Math.cos(angles[i] * deg);
       const ly = cy + (R + 15) * Math.sin(angles[i] * deg) + 5;
@@ -225,24 +160,16 @@
     return svg;
   }
 
-  /* ----------------------------------------------------------------------
-     Stage 3：正方形とおうぎ形の「パタンと引っ越し」＋「4枚合体で正方形」
-     ---------------------------------------------------------------------- */
   function renderSqArcSvg(params, state) {
     const rev = state ? state.reveal || 0 : 0;
     const moved = state ? Boolean(state.moved) : false;
     const exp = (state && state.expFlags) || {};
 
-    /* Step 4の実験「同じ三角形を4枚合体させてみる」ON時：元の図 → 4枚合体正方形の2面図解 */
     if (rev === 4 && exp.combine4) {
       const a = params.side;
       let svg4 = '<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="直角二等辺三角形の4枚合体図">';
       svg4 += '<rect x="1" y="1" width="358" height="218" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-      /* 左：折り返し後の正方形ABCDと白い△AF'E（青強調） */
-      const L1 = 120;
-      const e1 = L1 / Math.SQRT2; /* 84.85 */
-      const ox = 20, oy = 38;
+      const L1 = 120, e1 = L1 / Math.SQRT2, ox = 20, oy = 38;
       svg4 += '<rect x="' + ox + '" y="' + oy + '" width="' + L1 + '" height="' + L1 + '" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />';
       svg4 += '<polygon points="' + ox + "," + oy + " " + (ox + L1) + "," + oy + " " + (ox + L1) + "," + (oy + L1) + '" fill="#fed7aa" fill-opacity="0.7" stroke="#ea580c" stroke-width="1.5" />';
       svg4 += '<polygon points="' + ox + "," + oy + " " + (ox + e1).toFixed(1) + "," + oy + " " + (ox + e1).toFixed(1) + "," + (oy + e1).toFixed(1) + '" fill="#93c5fd" stroke="#1976d2" stroke-width="2.2" />';
@@ -250,12 +177,10 @@
       svg4 += '<text x="' + (ox + 34) + '" y="' + (oy + 52) + '" font-size="11" font-weight="bold" fill="#dc2626">AE=' + a + "cm</text>";
       svg4 += '<text x="' + (ox + L1 / 2) + '" y="182" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">白い △AF\'E（1枚）</text>';
 
-      /* 中央矢印 */
       svg4 += '<path d="M 152 98 L 184 98" stroke="#ea580c" stroke-width="3" />';
       svg4 += '<polygon points="188,98 179,92 179,104" fill="#ea580c" />';
       svg4 += '<text x="170" y="86" text-anchor="middle" font-size="11" font-weight="bold" fill="#c2410c">4枚合体！</text>';
 
-      /* 右：4枚合体してできた「1辺＝AE(a cm) の正方形」 */
       const cx2 = 270, cy2 = 98, d = 60;
       const x1 = cx2 - d, x2 = cx2 + d, y1 = cy2 - d, y2 = cy2 + d;
       svg4 += '<polygon points="' + cx2 + "," + cy2 + " " + x1 + "," + y2 + " " + x2 + "," + y2 + '" fill="#93c5fd" fill-opacity="0.85" stroke="#1976d2" stroke-width="2" />';
@@ -267,60 +192,34 @@
       svg4 += '<text x="' + cx2 + '" y="' + (y1 - 8) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">1辺 ' + a + " cm の正方形！</text>";
       svg4 += '<text x="' + cx2 + '" y="' + (y2 + 18) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">' + a + " cm</text>";
       svg4 += '<text x="' + cx2 + '" y="202" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f2942">正方形（' + a + "×" + a + "）の 4分の1 が1枚分！</text>";
-
       svg4 += "</svg>";
       return svg4;
     }
 
-    const L = 200;
-    const e = L / Math.SQRT2; /* 141.421 */
-    const eStr = e.toFixed(2);
+    const L = 200, e = L / Math.SQRT2, eStr = e.toFixed(2);
     const foldTransform = moved ? "rotate(45) scale(1, -1) rotate(-45)" : "rotate(45) scale(1, 1) rotate(-45)";
 
     let svg = '<svg class="geo-svg" viewBox="-80 -35 360 270" role="img" aria-label="正方形とおうぎ形の等積変形">';
     svg += '<rect x="-79" y="-34" width="358" height="268" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* 正方形 ABCD（A=(0,0), D=(200,0), C=(200,200), B=(0,200)） */
     svg += '<rect x="0" y="0" width="200" height="200" fill="#ffffff" stroke="#0f2942" stroke-width="2.2" />';
 
-    /* rev === 2：右上半分 △ADC を薄く強調 */
     if (rev === 2) {
       svg += '<polygon points="0,0 200,0 200,200" fill="#dbeafe" fill-opacity="0.45" stroke="#1976d2" stroke-width="2.2" />';
     }
-
-    /* rev >= 3：白い直角二等辺三角形 △AF'E を明確に枠づけ */
     if (rev >= 3) {
       svg += '<polygon points="0,0 ' + eStr + ',0 ' + eStr + "," + eStr + '" fill="#eff6ff" stroke="#1976d2" stroke-width="2.2" />';
       svg += '<rect x="' + (e - 10).toFixed(1) + '" y="0" width="10" height="10" fill="none" stroke="#1976d2" stroke-width="1.6" />';
       svg += '<text x="' + eStr + '" y="-8" text-anchor="middle" font-size="12" font-weight="bold" fill="#1976d2">F\'</text>';
     }
 
-    /* 右のかげ（EDC：固定） */
-    svg +=
-      '<path d="M 200 0 L 200 200 L ' + eStr + " " + eStr + ' A 200 200 0 0 0 200 0 Z" ' +
-      'fill="#94a3b8" fill-opacity="0.62" stroke="#0f2942" stroke-width="1.5" />';
-
-    /* 左のかげ（FBE：対角線ACを軸に折り返す可動パーツ） */
+    svg += '<path d="M 200 0 L 200 200 L ' + eStr + " " + eStr + ' A 200 200 0 0 0 200 0 Z" fill="#94a3b8" fill-opacity="0.62" stroke="#0f2942" stroke-width="1.5" />';
     if (moved) {
-      svg +=
-        '<path d="M 0 ' + eStr + " L " + eStr + " " + eStr + ' A 200 200 0 0 1 0 200 Z" ' +
-        'fill="#e2e8f0" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />';
+      svg += '<path d="M 0 ' + eStr + " L " + eStr + " " + eStr + ' A 200 200 0 0 1 0 200 Z" fill="#e2e8f0" fill-opacity="0.45" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />';
     }
-    svg +=
-      '<g id="anim-fold-piece" transform="' + foldTransform + '">' +
-      '<path d="M 0 ' + eStr + " L " + eStr + " " + eStr + ' A 200 200 0 0 1 0 200 Z" ' +
-      'fill="' + (moved ? "#fb923c" : "#94a3b8") + '" fill-opacity="0.78" stroke="' + (moved ? "#c2410c" : "#0f2942") + '" stroke-width="1.8" />' +
-      "</g>";
-
-    /* おうぎ形の弧 BD（Step 3では赤い中心ビーム演出でAE＝AD＝半径を可視化） */
+    svg += '<g id="anim-fold-piece" transform="' + foldTransform + '"><path d="M 0 ' + eStr + " L " + eStr + " " + eStr + ' A 200 200 0 0 1 0 200 Z" fill="' + (moved ? "#fb923c" : "#94a3b8") + '" fill-opacity="0.78" stroke="' + (moved ? "#c2410c" : "#0f2942") + '" stroke-width="1.8" /></g>';
     svg += '<path d="M 200 0 A 200 200 0 0 1 0 200" fill="none" stroke="' + (rev === 3 ? "#ea580c" : "#0f2942") + '" stroke-width="' + (rev === 3 ? "2.6" : "2") + '" />';
+    svg += '<line x1="0" y1="0" x2="200" y2="200" stroke="' + (rev >= 1 ? "#dc2626" : "#0f2942") + '" stroke-width="' + (rev >= 1 ? "2.4" : "1.8") + '"' + (rev >= 1 ? ' stroke-dasharray="6 3"' : "") + " />";
 
-    /* 対角線 AC */
-    svg +=
-      '<line x1="0" y1="0" x2="200" y2="200" stroke="' + (rev >= 1 ? "#dc2626" : "#0f2942") +
-      '" stroke-width="' + (rev >= 1 ? "2.4" : "1.8") + '"' + (rev >= 1 ? ' stroke-dasharray="6 3"' : "") + " />";
-
-    /* Step 3：辺ADと辺AEが同じおうぎ形の「半径」であることを赤い太線と丸印で強調 */
     if (rev === 3) {
       svg += '<line x1="0" y1="0" x2="200" y2="0" stroke="#dc2626" stroke-width="3.2" />';
       svg += '<line x1="0" y1="0" x2="' + eStr + '" y2="' + eStr + '" stroke="#dc2626" stroke-width="3.2" />';
@@ -330,16 +229,12 @@
       svg += '<text x="100" y="-12" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">半径 ' + params.side + " cm</text>";
       svg += '<text x="48" y="96" font-size="12" font-weight="bold" fill="#dc2626">AE ＝ ？cm</text>';
     }
-
     if (rev >= 4) {
       svg += '<text x="48" y="96" font-size="12" font-weight="bold" fill="#1d4ed8">AE ＝ ' + params.side + "cm</text>";
     }
 
-    /* 垂線 EF と直角マーク */
     svg += '<line x1="0" y1="' + eStr + '" x2="' + eStr + '" y2="' + eStr + '" stroke="#0f2942" stroke-width="1.6" />';
     svg += '<rect x="0" y="' + (e - 10).toFixed(1) + '" width="10" height="10" fill="none" stroke="#0f2942" stroke-width="1.4" />';
-
-    /* 頂点・長さラベル */
     svg += '<text x="-14" y="4" font-size="14" font-weight="bold" fill="#0f172a">A</text>';
     svg += '<text x="210" y="4" font-size="14" font-weight="bold" fill="#0f172a">D</text>';
     svg += '<text x="210" y="208" font-size="14" font-weight="bold" fill="#0f172a">C</text>';
@@ -351,68 +246,38 @@
     return svg;
   }
 
-  /* ----------------------------------------------------------------------
-     Stage 4：30°の秘密「正三角形の半分」と全体−白（鏡写し実験内蔵）
-     ---------------------------------------------------------------------- */
   function renderDeg30Svg(params, state) {
     const rev = state ? state.reveal || 0 : 0;
     const exp = (state && state.expFlags) || {};
     const showMirror = Boolean(exp.mirror30) || rev >= 3;
 
-    /* 鏡写しP'が右側にしっかり収まる座標設計（ox=236, R=176 → P'x=324 < 360） */
-    const ox = 236;
-    const oy = 232;
-    const R = 176;
-    const deg = Math.PI / 180;
-
-    function polar(aDeg) {
-      return { x: ox + R * Math.cos(aDeg * deg), y: oy + R * Math.sin(aDeg * deg) };
-    }
-    const O = { x: ox, y: oy };
-    const A = polar(-90);  /* (236, 56) */
-    const P = polar(-120); /* (148, 79.6) */
-    const Q = polar(-150); /* (83.6, 144) */
-    const B = polar(-180); /* (60, 232) */
-    const P2 = polar(-60); /* (324, 79.6) 鏡写しの点P' */
+    const ox = 236, oy = 232, R = 176, deg = Math.PI / 180;
+    function polar(aDeg) { return { x: ox + R * Math.cos(aDeg * deg), y: oy + R * Math.sin(aDeg * deg) }; }
+    const O = { x: ox, y: oy }, A = polar(-90), P = polar(-120), Q = polar(-150), B = polar(-180), P2 = polar(-60);
     const H = { x: ox, y: P.y };
-
     function pt(p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 264" role="img" aria-label="おうぎ形と四角形APQBの面積図">';
     svg += '<rect x="1" y="1" width="358" height="262" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* おうぎ形OAB */
     svg += '<path d="M ' + ox + " " + oy + " L " + pt(A) + " A " + R + " " + R + " 0 0 0 " + pt(B) + ' Z" fill="#ffffff" stroke="#0f2942" stroke-width="2" />';
-
-    /* かげ：四角形APQB */
     svg += '<polygon points="' + [A, P, Q, B].map(pt).join(" ") + '" fill="#94a3b8" fill-opacity="' + (rev === 2 ? "0.28" : "0.52") + '" stroke="#0f2942" stroke-width="1.8" />';
 
-    /* rev >= 1：中心ビーム OP・OQ を最初から表示 */
     if (rev >= 1) {
       svg += '<line x1="' + ox + '" y1="' + oy + '" x2="' + P.x.toFixed(1) + '" y2="' + P.y.toFixed(1) + '" stroke="#1976d2" stroke-width="2.2" stroke-dasharray="5 3" />';
       svg += '<line x1="' + ox + '" y1="' + oy + '" x2="' + Q.x.toFixed(1) + '" y2="' + Q.y.toFixed(1) + '" stroke="#1976d2" stroke-width="2.2" stroke-dasharray="5 3" />';
-      if (rev === 1) {
-        svg += '<text x="' + (ox - 24) + '" y="' + (oy - 56) + '" font-size="12" font-weight="bold" fill="#1d4ed8">？°</text>';
-        svg += '<text x="' + (ox - 54) + '" y="' + (oy - 38) + '" font-size="12" font-weight="bold" fill="#1d4ed8">？°</text>';
-        svg += '<text x="' + (ox - 68) + '" y="' + (oy - 12) + '" font-size="12" font-weight="bold" fill="#1d4ed8">？°</text>';
-      } else {
-        svg += '<text x="' + (ox - 26) + '" y="' + (oy - 56) + '" font-size="12" font-weight="bold" fill="#1d4ed8">30°</text>';
-        svg += '<text x="' + (ox - 56) + '" y="' + (oy - 38) + '" font-size="12" font-weight="bold" fill="#1d4ed8">30°</text>';
-        svg += '<text x="' + (ox - 68) + '" y="' + (oy - 12) + '" font-size="12" font-weight="bold" fill="#1d4ed8">30°</text>';
-      }
+      const aLbl = rev === 1 ? "？°" : "30°";
+      svg += '<text x="' + (ox - 26) + '" y="' + (oy - 56) + '" font-size="12" font-weight="bold" fill="#1d4ed8">' + aLbl + "</text>";
+      svg += '<text x="' + (ox - 56) + '" y="' + (oy - 38) + '" font-size="12" font-weight="bold" fill="#1d4ed8">' + aLbl + "</text>";
+      svg += '<text x="' + (ox - 68) + '" y="' + (oy - 12) + '" font-size="12" font-weight="bold" fill="#1d4ed8">' + aLbl + "</text>";
     }
 
-    /* rev === 2 または rev === 3：△OAP を青強調＋高さPH（赤）を表示 */
     if (rev >= 2 && rev <= 3) {
       svg += '<polygon points="' + [O, A, P].map(pt).join(" ") + '" fill="#93c5fd" fill-opacity="0.55" stroke="#1976d2" stroke-width="2.2" />';
       svg += '<line x1="' + P.x.toFixed(1) + '" y1="' + P.y.toFixed(1) + '" x2="' + H.x.toFixed(1) + '" y2="' + H.y.toFixed(1) + '" stroke="#dc2626" stroke-width="2.6" />';
       svg += '<rect x="' + (H.x - 9).toFixed(1) + '" y="' + H.y.toFixed(1) + '" width="9" height="9" fill="none" stroke="#dc2626" stroke-width="1.6" />';
       svg += '<text x="' + (H.x - 10).toFixed(1) + '" y="' + (H.y - 6).toFixed(1) + '" font-size="11" font-weight="bold" fill="#dc2626">H</text>';
-
-      /* 鏡写し実験ON（Step 2の実験ボタン または Step 3）：右側に正三角形OPP'が出現！ */
       if (showMirror) {
         svg += '<polygon points="' + [O, H, P2].map(pt).join(" ") + '" fill="#fed7aa" fill-opacity="0.6" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 3" />';
-        /* 正三角形OPP'の枠を赤で強調 */
         svg += '<polygon points="' + [O, P, P2].map(pt).join(" ") + '" fill="none" stroke="#dc2626" stroke-width="2.4" />';
         svg += '<text x="' + (ox + 12) + '" y="' + (oy - 56) + '" font-size="12" font-weight="bold" fill="#c2410c">30°</text>';
         svg += '<text x="' + (P2.x + 8).toFixed(1) + '" y="' + (P2.y + 4).toFixed(1) + '" font-size="12" font-weight="bold" fill="#c2410c">P\'</text>';
@@ -423,17 +288,13 @@
       }
     }
 
-    /* rev >= 4：白い直角三角形△OABを黄色強調 */
     if (rev >= 4) {
       svg += '<polygon points="' + [O, A, B].map(pt).join(" ") + '" fill="#fde047" fill-opacity="0.62" stroke="#b45309" stroke-width="2.2" />';
       svg += '<text x="' + (ox - 58) + '" y="' + (oy - 28) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">白 △OAB</text>';
     }
 
-    /* 直角マーク（角O）と弦AB */
     svg += '<rect x="' + (ox - 12) + '" y="' + (oy - 12) + '" width="12" height="12" fill="none" stroke="#0f2942" stroke-width="1.6" />';
     svg += '<line x1="' + A.x.toFixed(1) + '" y1="' + A.y.toFixed(1) + '" x2="' + B.x.toFixed(1) + '" y2="' + B.y.toFixed(1) + '" stroke="#0f2942" stroke-width="2" />';
-
-    /* 頂点・長さラベル */
     svg += '<text x="' + (ox + 8) + '" y="' + (oy + 12) + '" font-size="14" font-weight="bold" fill="#0f172a">O</text>';
     svg += '<text x="' + (A.x - 4) + '" y="' + (A.y - 8) + '" font-size="14" font-weight="bold" fill="#0f172a">A</text>';
     svg += '<text x="' + (P.x - 12) + '" y="' + (P.y - 6) + '" font-size="14" font-weight="bold" fill="#0f172a">P</text>';
@@ -444,16 +305,13 @@
     return svg;
   }
 
-  /* ----------------------------------------------------------------------
-     4ステージ定義（作戦ブリーフィング ＋ 根拠発見型エスコート ＋ 自力ヒント）
-     ---------------------------------------------------------------------- */
   const STAGES = [
     {
       id: "stage_hex18",
+      chapter: "ch1",
       num: 1,
       title: "正六角形の「18等分・ケーキカット」",
       weaponTag: "Lab 5 ＋ Lab 1",
-      desc: "星形に結んだ正六角形を、底辺と高さを確かめながら18等分して数える",
       briefing: {
         feature: "すべての辺と角が等しい「正六角形」。対角線を星形に結ぶと、まん中に小さい正六角形が現れ、その周りに同じ辺の長さの三角形が並びます。",
         labIds: ["lab_cake_cut", "lab_equal_area"],
@@ -471,8 +329,7 @@
           stageId: "stage_hex18",
           paramKey: S,
           params: { totalArea: S },
-          problemText:
-            "面積が " + S + " cm² の正六角形ABCDEFがあります。AとC、CとE、EとA、BとD、DとF、FとBを結びます。かげをつけた部分の面積の和を求めなさい。",
+          problemText: "面積が " + S + " cm² の正六角形ABCDEFがあります。AとC、CとE、EとA、BとD、DとF、FとBを結びます。かげをつけた部分の面積の和を求めなさい。",
           finalAnswer: ans,
           unit: "cm²",
           steps: [
@@ -555,10 +412,10 @@
 
     {
       id: "stage_oct8",
+      chapter: "ch1",
       num: 2,
       title: "正八角形の「直径カット＆等積変形」",
       weaponTag: "Lab 5 ＋ Lab 1 ＋ Lab 6",
-      desc: "直径AEで半分に割り、底辺OA＝OEと共通の高さから白い面積を見抜く",
       briefing: {
         feature: "すべての辺と角が等しい「正八角形」。中心Oから8等分でき、直径AEを引くとちょうど左右半分（4切れずつ）に分かれます。",
         labIds: ["lab_cake_cut", "lab_equal_area", "lab_curve_clear"],
@@ -577,8 +434,7 @@
           stageId: "stage_oct8",
           paramKey: S,
           params: { totalArea: S },
-          problemText:
-            "面積が " + S + " cm² の正八角形ABCDEFGHがあります。かげをつけた部分（四角形ABCD）の面積を求めなさい。",
+          problemText: "面積が " + S + " cm² の正八角形ABCDEFGHがあります。かげをつけた部分（四角形ABCD）の面積を求めなさい。",
           finalAnswer: ans,
           unit: "cm²",
           steps: [
@@ -660,10 +516,10 @@
 
     {
       id: "stage_sq_arc",
+      chapter: "ch1",
       num: 3,
       title: "正方形とおうぎ形の「パタンと引っ越し」",
       weaponTag: "Lab 6 ＋ Lab 4 ＋ Lab 2",
-      desc: "対角線で折り返して曲線を消し、4枚合体ワザで白い三角形を攻略する",
       hasAnim: true,
       briefing: {
         feature: "正方形の中に、角Aを中心とするおうぎ形が入っています。対角線ACを境に左右がぴったり同じ形なので、3.14を使わずに解くことができます。",
@@ -683,8 +539,7 @@
           stageId: "stage_sq_arc",
           paramKey: a,
           params: { side: a },
-          problemText:
-            "1辺の長さが " + a + " cm の正方形ABCDの中に、Aを中心とするおうぎ形が入っています。かげをつけた部分の面積の和を求めなさい。",
+          problemText: "1辺の長さが " + a + " cm の正方形ABCDの中に、Aを中心とするおうぎ形が入っています。かげをつけた部分の面積の和を求めなさい。",
           finalAnswer: ans,
           unit: "cm²",
           steps: [
@@ -777,10 +632,10 @@
 
     {
       id: "stage_deg30",
+      chapter: "ch1",
       num: 4,
       title: "30°の秘密「正三角形の半分」と全体−白",
       weaponTag: "Lab 4 ＋ Lab 3 ＋ Lab 6",
-      desc: "中心ビームで30°の三角形を3つ作り、鏡写しで高さを発見して引き算する",
       briefing: {
         feature: "中心角90°のおうぎ形のフチ（円周）に、弧を3等分する点P・Qがあります。このままでは公式が使えない四角形APQBですが、中心Oと結ぶと見えてきます。",
         labIds: ["lab_center_beam", "lab_deg30", "lab_curve_clear"],
@@ -801,8 +656,7 @@
           stageId: "stage_deg30",
           paramKey: r,
           params: { radius: r },
-          problemText:
-            "半径が " + r + " cm、中心角が90°のおうぎ形OABがあります。P、QはAからBまでの円周部分を3等分する点です。四角形APQBの面積を求めなさい。",
+          problemText: "半径が " + r + " cm、中心角が90°のおうぎ形OABがあります。P、QはAからBまでの円周部分を3等分する点です。四角形APQBの面積を求めなさい。",
           finalAnswer: ans,
           unit: "cm²",
           steps: [
@@ -893,12 +747,31 @@
     }
   ];
 
+  const CHAPTERS = [
+    { id: "ch1", name: "第1章：面積の分割・等積変形", recLabs: ["lab_equal_area", "lab_iso_right", "lab_deg30", "lab_center_beam", "lab_cake_cut", "lab_curve_clear"] },
+    { id: "ch2", name: "第2章：角度・折り返し・辺の長さ（全8問・次期追加）", recLabs: ["lab_polygon_angle", "lab_fold_angle", "lab_center_beam", "lab_deg30"] },
+    { id: "ch3", name: "第3章：周りの長さ① ひもかけ・半円（全5問・次期追加）", recLabs: ["lab_perimeter_sort", "lab_center_beam"] },
+    { id: "ch4", name: "第4章：周りの長さ② 曲線合体・花びら（全7問・次期追加）", recLabs: ["lab_perimeter_sort", "lab_polygon_angle", "lab_center_beam"] },
+    { id: "ch5", name: "第5章：図形の転がり・点の移動（全6問・次期追加）", recLabs: ["lab_rolling", "lab_perimeter_sort"] }
+  ];
+
   function getStageById(id) {
     return STAGES.find(function (s) { return s.id === id; }) || STAGES[0];
   }
 
+  function getStagesByChapter(chId) {
+    return STAGES.filter(function (s) { return (s.chapter || "ch1") === chId; });
+  }
+
+  function getChapterById(chId) {
+    return CHAPTERS.find(function (c) { return c.id === chId; }) || CHAPTERS[0];
+  }
+
   global.ZukeiAreaData = {
+    CHAPTERS: CHAPTERS,
     STAGES: STAGES,
-    getStageById: getStageById
+    getStageById: getStageById,
+    getStagesByChapter: getStagesByChapter,
+    getChapterById: getChapterById
   };
 })(window);

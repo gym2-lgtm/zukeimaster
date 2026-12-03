@@ -1,6 +1,7 @@
 /* ==========================================================================
    style.css
-   図解マスター：図形実験室 ＆ 第1章 面積の分割・等積変形（v2）
+   図解マスター：図形実験室（全15ラボ）＆ ステージ道場（v4）
+   - メイリオ・8px基準・すっきりミニマルUI
    ========================================================================== */
 
 *,
@@ -9,7 +10,6 @@
   box-sizing: border-box;
 }
 
-/* hidden属性が flex/grid 指定で上書きされないよう最優先で非表示を保証 */
 [hidden] {
   display: none !important;
 }
@@ -167,7 +167,7 @@ body.is-playing .app-topbar {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .card-title {
@@ -191,16 +191,18 @@ body.is-playing .app-topbar {
   color: #0f2942;
 }
 
-/* バッジ・ピル */
+/* 2段組バッジ・ピル */
 .badge-square {
   flex-shrink: 0;
   width: 56px;
   height: 56px;
   border-radius: 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  gap: 0;
+  line-height: 1.1;
   font-weight: bold;
   color: #ffffff;
   background: #1976d2;
@@ -209,6 +211,18 @@ body.is-playing .app-topbar {
 .badge-square.is-navy { background: #0f2942; }
 .badge-square.is-green { background: #15803d; }
 .badge-square.is-orange { background: #ea580c; }
+
+.badge-kicker {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  opacity: 0.88;
+}
+
+.badge-num {
+  font-size: 20px;
+  line-height: 24px;
+}
 
 .status-pill {
   display: inline-block;
@@ -224,22 +238,51 @@ body.is-playing .app-topbar {
 .status-pill.is-green { background: #dcfce7; color: #166534; }
 .status-pill.is-orange { background: #ffedd5; color: #9a3412; }
 
-/* ホーム：6ラボグリッド */
+/* 3タブ切替（実験室カテゴリ） */
+.segment-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e2e8f0;
+}
+
+.segment-tab {
+  min-height: 38px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 16px;
+}
+
+.segment-tab.is-active {
+  background: #ffffff;
+  color: #0f2942;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
+
+/* ホーム：ラボグリッド（シンプル1行タイトル） */
 .lab-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 8px;
 }
 
 .lab-card-btn {
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: 12px;
   border: 2px solid #cbd5e1;
   background: #f8fafc;
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .lab-card-btn.is-done {
@@ -265,14 +308,59 @@ body.is-playing .app-topbar {
 }
 
 .lab-card-name {
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 22px;
   font-weight: bold;
   color: #0f172a;
 }
 
-.lab-card-desc {
+/* 章タブ切替 */
+.chapter-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chapter-tab {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
   font-size: 12px;
-  line-height: 18px;
+  font-weight: bold;
+}
+
+.chapter-tab.is-active {
+  border-color: #0f2942;
+  background: #0f2942;
+  color: #ffffff;
+}
+
+.chapter-placeholder {
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chapter-placeholder-title {
+  margin: 0;
+  font-size: 16px;
+  color: #0f2942;
+}
+
+.chapter-placeholder-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
   color: #475569;
 }
 
@@ -338,8 +426,8 @@ body.is-playing .app-topbar {
 }
 
 .stage-mode-btn {
-  min-height: 46px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 8px 12px;
   border-radius: 10px;
   border: 2px solid #1976d2;
   background: #ffffff;
@@ -347,10 +435,8 @@ body.is-playing .app-topbar {
   font-size: 14px;
   font-weight: bold;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
 }
 
 .stage-mode-btn.is-navi {
@@ -362,12 +448,6 @@ body.is-playing .app-topbar {
   border-color: #ea580c;
   color: #c2410c;
   background: #fff7ed;
-}
-
-.stage-mode-btn span {
-  font-size: 11px;
-  font-weight: normal;
-  opacity: 0.9;
 }
 
 /* 共通ボタン */
@@ -496,6 +576,20 @@ body.is-playing .app-topbar {
   gap: 12px;
 }
 
+.lab-intro-card {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  line-height: 24px;
+  color: #0f172a;
+}
+
+.lab-intro-card p {
+  margin: 0;
+}
+
 .lab-svg-stage {
   max-width: 420px;
   width: 100%;
@@ -558,19 +652,19 @@ body.is-playing .app-topbar {
 }
 
 .lab-metric-pill {
-  padding: 8px;
+  padding: 8px 6px;
   border-radius: 8px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
   color: #475569;
 }
 
 .lab-metric-pill strong {
   display: block;
   margin-top: 2px;
-  font-size: 15px;
+  font-size: 14px;
   color: #0f2942;
 }
 
@@ -618,15 +712,52 @@ body.is-playing .app-topbar {
   color: #0f2942;
 }
 
-.lab-mission-banner {
-  padding: 12px 14px;
-  border-radius: 10px;
+.lab-mission-header {
+  padding: 12px 16px;
+  border-radius: 8px;
   background: #f8fafc;
-  border: 2px solid #1976d2;
-  font-size: 14px;
-  line-height: 22px;
+  border-left: 4px solid #0f2942;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lab-mission-kicker {
+  font-size: 11px;
+  font-weight: bold;
+  color: #64748b;
+  letter-spacing: 0.04em;
+}
+
+.lab-mission-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
   font-weight: bold;
   color: #0f2942;
+}
+
+.lab-mission-guide-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.lab-mission-guide {
+  font-size: 12px;
+  color: #475569;
+}
+
+.lab-selected-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 .svg-tap-node {
@@ -686,7 +817,8 @@ body.is-playing .app-topbar {
 
 .knowledge-chip-btn {
   width: 100%;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 10px 14px;
   border-radius: 10px;
   border: 2px solid #93c5fd;
   background: #ffffff;
@@ -697,21 +829,10 @@ body.is-playing .app-topbar {
   gap: 8px;
 }
 
-.knowledge-chip-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .knowledge-chip-title {
   font-size: 14px;
   font-weight: bold;
   color: #0f2942;
-}
-
-.knowledge-chip-sub {
-  font-size: 12px;
-  color: #475569;
 }
 
 .knowledge-chip-arrow {
@@ -804,7 +925,6 @@ body.is-playing .app-topbar {
   color: #0f172a;
 }
 
-/* 図形＋手書きメモ領域 */
 .diagram-panel {
   border-radius: 12px;
   background: #ffffff;
@@ -911,7 +1031,6 @@ body.is-playing .app-topbar {
   cursor: crosshair;
 }
 
-/* ドミノ進行バー ＆ 分かったことログ */
 .domino-progress-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
@@ -954,7 +1073,6 @@ body.is-playing .app-topbar {
   color: #166534;
 }
 
-/* 自力チャレンジ用3段階ヒント */
 .solo-hint-bar {
   padding: 12px;
   border-radius: 12px;
@@ -995,7 +1113,6 @@ body.is-playing .app-topbar {
   color: #1e293b;
 }
 
-/* 現在のステップ操作カード */
 .step-work-card {
   padding: 16px;
   border-radius: 12px;
@@ -1104,7 +1221,6 @@ body.is-playing .app-topbar {
   color: #0f2942;
 }
 
-/* フィードバックボックス */
 .feedback-box {
   padding: 12px 16px;
   border-radius: 12px;
@@ -1125,7 +1241,6 @@ body.is-playing .app-topbar {
   color: #991b1b;
 }
 
-/* 下部固定テンキー */
 .keypad-dock {
   flex-shrink: 0;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
@@ -1333,106 +1448,4 @@ body.is-playing .app-topbar {
   font-size: 13px;
   font-weight: bold;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
-}
-/* ==========================================================================
-   v3 すっきりUI刷新（1行化・2段STAGEバッジ・補助線テスト帯・前振りカード）
-   ========================================================================== */
-.badge-square {
-  flex-direction: column;
-  gap: 0;
-  line-height: 1.1;
-}
-
-.badge-kicker {
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-  opacity: 0.88;
-}
-
-.badge-num {
-  font-size: 20px;
-  line-height: 24px;
-}
-
-.lab-card-btn {
-  padding: 12px 14px;
-  gap: 8px;
-}
-
-.lab-card-name {
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.stage-mode-btn {
-  min-height: 44px;
-  padding: 8px 12px;
-}
-
-.knowledge-chip-btn {
-  min-height: 44px;
-  padding: 10px 14px;
-}
-
-.lab-intro-card {
-  padding: 16px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  font-size: 14px;
-  line-height: 24px;
-  color: #0f172a;
-}
-
-.lab-intro-card p {
-  margin: 0;
-}
-
-.lab-mission-header {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #f8fafc;
-  border-left: 4px solid #0f2942;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.lab-mission-kicker {
-  font-size: 11px;
-  font-weight: bold;
-  color: #64748b;
-  letter-spacing: 0.04em;
-}
-
-.lab-mission-title {
-  margin: 0;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: bold;
-  color: #0f2942;
-}
-
-.lab-mission-guide-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-
-.lab-mission-guide {
-  font-size: 12px;
-  color: #475569;
-}
-
-.lab-selected-pill {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #ffedd5;
-  color: #c2410c;
-  font-size: 11px;
-  font-weight: bold;
 }
