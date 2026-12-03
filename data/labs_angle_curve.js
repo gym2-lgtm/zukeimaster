@@ -298,25 +298,63 @@
         const mode = st.mode || "fold";
         const active = Boolean(st.active);
 
-        let svg = '<svg class="geo-svg" viewBox="0 0 360 198" role="img" aria-label="折り返しとスリッパ・Z角の実験">';
-        svg += '<rect x="1" y="1" width="358" height="196" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
+        const vbH = mode === "fold" ? 214 : 198;
+        let svg = '<svg class="geo-svg" viewBox="0 0 360 ' + vbH + '" role="img" aria-label="折り返しとスリッパ・Z角の実験">';
+        svg += '<rect x="1" y="1" width="358" height="' + (vbH - 2) + '" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
 
         if (mode === "fold") {
-          /* 長方形の折り返し：折り目EFで角がパタンと移り、同じ角＋Z角で二等辺三角形ができる */
-          svg += '<rect x="52" y="42" width="256" height="114" fill="#f8fafc" stroke="#0f2942" stroke-width="2" />';
-          /* 折り目 EF */
-          svg += '<line x1="128" y1="42" x2="212" y2="156" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="5 3" />';
-          if (active) {
-            /* 折り返した紙の色づけ */
-            svg += '<polygon points="128,42 212,156 266,156 232,42" fill="#fed7aa" fill-opacity="0.72" stroke="#ea580c" stroke-width="2" />';
-            /* 同じ角（赤●）が折り返し＆Z角で3か所に連動！ */
-            svg += '<circle cx="152" cy="56" r="6" fill="#dc2626" />';
-            svg += '<circle cx="174" cy="142" r="6" fill="#1976d2" />';
-            svg += '<circle cx="218" cy="142" r="6" fill="#dc2626" />';
-            svg += '<text x="180" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">折った角(赤)とZ角(青)が同じ → まん中が二等辺三角形！</text>';
-            svg += '<text x="180" y="180" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f2942">折る前と後はぴったり合同（同じ角・同じ辺）</text>';
+          /* 長方形の紙（高さ72, 折り目EFの傾き55°）：xL=36, xR=286, yT=44, yB=116
+             E=(168,44), F=(218.4,116), G=(141.8,116), D'=(127.6,154.9), C'=(195.3,179.5) */
+          if (!active) {
+            /* 折る前：長方形全体＋折る予定の右側を薄青で表示 */
+            svg += '<rect x="36" y="44" width="250" height="72" fill="#f8fafc" stroke="#0f2942" stroke-width="2" />';
+            svg += '<polygon points="168,44 286,44 286,116 218.4,116" fill="#dbeafe" fill-opacity="0.7" stroke="#1976d2" stroke-width="1.8" />';
+            /* 元の角 ∠DEF = 55° */
+            svg += '<path d="M 168.0 44.0 L 192.0 44.0 A 24 24 0 0 1 181.8 63.7 Z" fill="#fca5a5" fill-opacity="0.7" stroke="#dc2626" stroke-width="1.5" />';
+            svg += '<text x="205" y="62" font-size="12" font-weight="bold" fill="#dc2626">55°</text>';
+            /* 折り目 EF */
+            svg += '<line x1="168" y1="44" x2="218.4" y2="116" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="5 3" />';
+            /* 折る向きのカーブ矢印 */
+            svg += '<path d="M 262 80 Q 222 140 164 148" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="4 3" />';
+            svg += '<polygon points="158,149 169,142 168,154" fill="#ea580c" />';
+            svg += '<text x="168" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">E</text>';
+            svg += '<text x="220" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">F</text>';
+            svg += '<text x="180" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">赤い点線EFを折り目にして、右側を左下へ折ってみよう</text>';
+            svg += '<text x="180" y="198" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">下のボタンを押すとパタンと折り返されます</text>';
           } else {
-            svg += '<text x="180" y="26" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">赤い点線を折り目にして、右側を折ってみよう</text>';
+            /* 折った後：残った左側（白）＋ 折る前の跡（点線）＋ 折り返した紙（薄オレンジ）＋ 重なり△EFG（濃黄） */
+            svg += '<polygon points="36,44 168,44 218.4,116 36,116" fill="#f8fafc" stroke="#0f2942" stroke-width="2" />';
+            /* 折る前の元の右側の跡（点線） */
+            svg += '<polygon points="168,44 286,44 286,116 218.4,116" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" />';
+            /* 折り返した紙の全体 E-D'-C'-F（下側へはみ出す！） */
+            svg += '<polygon points="168,44 127.6,154.9 195.3,179.5 218.4,116" fill="#fed7aa" fill-opacity="0.65" stroke="#ea580c" stroke-width="2" />';
+            /* 重なり合った真ん中の二等辺三角形 △EFG をくっきり強調！ */
+            svg += '<polygon points="168,44 141.8,116 218.4,116" fill="#fde047" fill-opacity="0.72" stroke="#b45309" stroke-width="2.2" />';
+            /* 折り目 EF */
+            svg += '<line x1="168" y1="44" x2="218.4" y2="116" stroke="#dc2626" stroke-width="2.4" />';
+
+            /* 3つの同じ角（元の角55°・折った角55°・Z角55°）を扇形マークで表示 */
+            svg += '<path d="M 168.0 44.0 L 192.0 44.0 A 24 24 0 0 1 181.8 63.7 Z" fill="#fecaca" fill-opacity="0.65" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2" />';
+            svg += '<path d="M 168.0 44.0 L 181.8 63.7 A 24 24 0 0 1 159.8 66.6 Z" fill="#ef4444" fill-opacity="0.55" stroke="#dc2626" stroke-width="1.8" />';
+            svg += '<path d="M 218.4 116.0 L 194.4 116.0 A 24 24 0 0 1 204.6 96.3 Z" fill="#3b82f6" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="1.8" />';
+
+            /* 同じ長さのチョンチョン印（GE ＝ GF） */
+            svg += '<line x1="149.7" y1="78.1" x2="160.1" y2="81.9" stroke="#dc2626" stroke-width="2.5" />';
+            svg += '<line x1="180.1" y1="110.5" x2="180.1" y2="121.5" stroke="#dc2626" stroke-width="2.5" />';
+
+            /* 角度数値・頂点ラベル */
+            svg += '<text x="206" y="61" font-size="11.5" font-weight="bold" fill="#991b1b">元55°</text>';
+            svg += '<text x="176" y="81" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">55°</text>';
+            svg += '<text x="184" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">55°</text>';
+
+            svg += '<text x="168" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">E</text>';
+            svg += '<text x="228" y="128" font-size="12" font-weight="bold" fill="#0f172a">F</text>';
+            svg += '<text x="128" y="110" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">G</text>';
+            svg += '<text x="294" y="48" font-size="11" font-weight="bold" fill="#94a3b8">D</text>';
+            svg += '<text x="112" y="160" font-size="11.5" font-weight="bold" fill="#c2410c">D\'</text>';
+
+            svg += '<text x="180" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">折った角(赤55°) ＝ Z角(青55°) → 重なりが二等辺三角形！</text>';
+            svg += '<text x="180" y="203" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f2942">黄色の △EFG は2つの角が同じ → GE ＝ GF の二等辺三角形</text>';
           }
         } else if (mode === "slipper") {
           /* スリッパの法則：角A(40°) + 角B(55°) = 外角(95°) */

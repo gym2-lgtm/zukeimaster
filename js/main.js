@@ -705,6 +705,12 @@
       stepExpFlags.mirror30 = true;
       stepExpFlags.merge180 = true;
       stepExpFlags.rotBack = true;
+      stepExpFlags.showMarks = true;
+      stepExpFlags.showParallel = true;
+      stepExpFlags.showSlipper = true;
+      stepExpFlags.showBeam = true;
+      stepExpFlags.mirror21 = true;
+      stepExpFlags.showExtend = true;
     }
 
     playTone(520, 0.09, "sine", 0.06);
@@ -743,7 +749,7 @@
       diagHost.innerHTML = activeStage.renderSvg(activeInstance.params, {
         reveal: 5,
         moved: Boolean(activeStage.hasAnim),
-        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true }
+        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true, showMarks: true, showParallel: true, showSlipper: true, showBeam: true, mirror21: true, showExtend: true }
       });
     }
 
@@ -759,7 +765,8 @@
         soloBtn.textContent = "数値替え「自力チャレンジ」へ進む";
         soloBtn.onclick = function () { startStage(activeStage.id, "solo"); };
       } else {
-        const nextStage = global.ZukeiAreaData.STAGES.find(function (s) { return s.num === activeStage.num + 1; });
+        const chStages = global.ZukeiAreaData.getStagesByChapter(activeStage.chapter || "ch1");
+        const nextStage = chStages.find(function (s) { return s.num === activeStage.num + 1; });
         if (nextStage) {
           soloBtn.hidden = false;
           soloBtn.textContent = "次の Stage " + nextStage.num + "（作戦ブリーフィング）へ進む";
