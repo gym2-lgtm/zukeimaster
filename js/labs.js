@@ -1,6 +1,9 @@
 /* ==========================================================================
    js/labs.js
-   図解マスター：触って納得！図形実験室（全6ラボ・レイアウト修正版）
+   図解マスター：触って納得！図形実験室（全6ラボ・v3すっきりUI＆前振り先出し版）
+   - Step 0：しくみと合図（前振り解説 → 合図 → 合言葉）
+   - Step 1：触って確認（インタラクティブ実験）
+   - Step 2：補助線テスト（フラット見出し帯＋2点タップ）
    ========================================================================== */
 
 (function (global) {
@@ -10,7 +13,6 @@
   let activeStep = 0;
   let labCallbacks = {};
 
-  /* 各ラボ内のインタラクティブ状態 */
   let expState = {};
   let missionSelectedNode = null;
   let missionSolved = false;
@@ -33,8 +35,8 @@
       id: "lab_equal_area",
       num: 1,
       title: "等積変形と底辺分け",
-      shortTitle: "等積変形・底辺分け",
-      desc: "形が細長くなっても、底辺と高さが同じなら面積は同じ！",
+      shortTitle: "等積変形と底辺分け",
+      intro: "三角形の面積は「底辺 × 高さ ÷ 2」で決まります。そのため、平行な2本の線の間や、一直線上に同じ長さの底辺が並んでいるときは、形が細長く変わっても高さが変わらず、面積はまったく同じになります。",
       cues: [
         "平行な2本の線があるとき",
         "一直線上に「同じ長さの底辺」が並んでいるとき",
@@ -42,8 +44,8 @@
       ],
       rule: "合言葉：底辺の長さと高さが同じなら、どんなに形が変わっても面積はまったく同じ！",
       mission: {
-        prompt: "三角形ABCの面積をちょうど半分に分ける補助線を引こう！（2つの点を選択）",
-        hint: "てっぺん（頂点A）と、下の辺BCの「ちょうど真ん中の点」を結んでみよう。",
+        prompt: "三角形ABCの面積を「半分」に分ける線を引こう",
+        hint: "てっぺん（頂点A）と、下の辺BCの「ちょうど真ん中の点M」を結んでみよう。",
         okMsg: "大正解！底辺が半分（BM＝MC）で高さが同じだから、左右の面積がピッタリ半分になるよ。",
         nodes: [
           { id: "A", label: "A", x: 142, y: 34 },
@@ -60,7 +62,7 @@
       num: 2,
       title: "直角二等辺三角形の攻略",
       shortTitle: "直角二等辺三角形",
-      desc: "一番長い辺（斜辺）だけで面積を出す「4枚合体」と「高さ半分」",
+      intro: "直角二等辺三角形は、正方形を対角線で半分にした「45°・45°・90°」の特別な形です。同じものを4枚くっつけると一番長い辺（斜辺）を1辺とする正方形になるため、斜辺の長さだけで面積がわかります。",
       cues: [
         "45°の角があるとき",
         "正方形を対角線で半分にした三角形が出たとき",
@@ -68,7 +70,7 @@
       ],
       rule: "合言葉：直角二等辺三角形は「4枚集めると1辺＝斜辺の正方形」！面積 ＝ 斜辺 × 斜辺 ÷ 4（高さは斜辺の半分）。",
       mission: {
-        prompt: "斜辺BC（6cm）が底辺のときの『高さの線』を引こう！（2つの点を選択）",
+        prompt: "斜辺BCに対する「高さの線」を引こう",
         hint: "直角の頂点Aから、斜辺BCの「ちょうど真ん中の点M」へまっすぐ下ろしてみよう。",
         okMsg: "完璧！45°・45°・90°の小さい三角形が2つできて、高さAMも斜辺の半分（3cm）になるよ。",
         nodes: [
@@ -83,9 +85,9 @@
     {
       id: "lab_deg30",
       num: 3,
-      title: "30°の秘密（正三角形の半分）",
+      title: "30°の秘密",
       shortTitle: "30°の秘密",
-      desc: "30°の三角形を鏡写しにすると正三角形が出現！高さ＝斜辺÷2",
+      intro: "30°の角をもつ三角形は、そのままでは高さがわかりません。しかし、同じ形を鏡写しにくっつけると「30°＋30°＝60°」の正三角形になるため、高さは必ず「ななめの辺（半径）の半分」になります。",
       cues: [
         "30°や150°の角があるとき",
         "中心角90°のおうぎ形を3等分したとき（90°÷3＝30°）",
@@ -93,7 +95,7 @@
       ],
       rule: "合言葉：30°を見たら「鏡写しで正三角形」！だから高さは必ず「半径（斜辺）の半分（÷2）」！",
       mission: {
-        prompt: "30°の二等辺三角形OAPの『高さの線』を引こう！（Pから辺OAへまっすぐ下ろす2点を選択）",
+        prompt: "頂点Pから辺OAへ「高さの線」を引こう",
         hint: "点Pから、下の辺OAへ直角（90°）にぶつかる点Hまで線を引いてみよう。",
         okMsg: "大正解！ここに垂線PHを引くと正三角形の半分が現れて、高さPH ＝ 斜辺OP÷2 になるよ！",
         nodes: [
@@ -109,9 +111,9 @@
     {
       id: "lab_center_beam",
       num: 4,
-      title: "円の「中心ビーム」",
+      title: "円の中心ビーム",
       shortTitle: "円の中心ビーム",
-      desc: "中心Oからフチの点へ線を引くと、すべて同じ半径になる！",
+      intro: "円の中心からフチ（円周）までの長さは、どこに線を引いてもすべて同じ「半径」です。そのため、フチの上にある点と中心を結ぶだけで、同じ長さの辺がそろった二等辺三角形や正三角形が浮かび上がります。",
       cues: [
         "円やおうぎ形のフチ（円周）の上に点があるとき",
         "円どうしが交わっている交点があるとき",
@@ -119,7 +121,7 @@
       ],
       rule: "合言葉：円のフチに点を見つけたら、迷わず「中心Oからビーム」！すべて同じ長さ（半径）になるよ。",
       mission: {
-        prompt: "おうぎ形OABのフチに点Pがあるよ。隠れた二等辺三角形を見つける『中心ビーム』を引こう！（2点を選択）",
+        prompt: "二等辺三角形を作る「中心ビーム」を1本引こう",
         hint: "円の中心Oと、円周（フチ）の上にある点Pを結んでみよう。",
         okMsg: "ナイスビーム！OA＝OP＝OB がすべて同じ半径になって、二等辺三角形が見えてきたね！",
         nodes: [
@@ -137,7 +139,7 @@
       num: 5,
       title: "正多角形のケーキカット",
       shortTitle: "ケーキカット",
-      desc: "正六角形・正八角形・正十二角形を中心から同じピースに分ける",
+      intro: "正六角形や正八角形などの正多角形は、すべての辺と角が同じです。中心から各頂点へ線を引くと、まったく同じ形の三角形にきれいに等分できるため、「1切れ分 × 個数」で面積を考えられます。",
       cues: [
         "正六角形・正八角形・正十二角形が出てきたとき",
         "全体の面積だけ書いてあって、辺の長さが書いていないとき",
@@ -145,7 +147,7 @@
       ],
       rule: "合言葉：正◯角形は中心から「ケーキカット」！ぜんぶ同じ三角形に分けて「1切れ分 × 個数」で数えよう。",
       mission: {
-        prompt: "正八角形ABCDEFGHをちょうど半分（4切れずつ）に分ける『直径』を引こう！（Aから反対側へ2点を選択）",
+        prompt: "正八角形をちょうど半分に分ける「直径」を引こう",
         hint: "一番上の頂点Aと、中心Oを通ってちょうど反対側にある頂点Eを結んでみよう。",
         okMsg: "正解！直径AEを引くと左半分がちょうど4切れ分（全体の半分）になるよ。",
         nodes: [
@@ -161,9 +163,9 @@
     {
       id: "lab_curve_clear",
       num: 6,
-      title: "曲線の消去ワザ（引っ越し＆全体−白）",
+      title: "曲線の消去ワザ",
       shortTitle: "曲線の消去ワザ",
-      desc: "パタンと折り返して3.14を消す＆変な形は「全体 − 白」にする",
+      intro: "おうぎ形などの曲線が混ざった形は、そのままでは計算が大変です。対称の線でパタンと折り返して引っ越しさせたり、「大きな簡単な形 − 白い部分」に言い換えると、3.14を使わずに解けることがあります。",
       cues: [
         "同じ半径のカーブ（おうぎ形）が2つ以上あるとき",
         "正方形の対角線など、左右対称の折り目があるとき",
@@ -171,7 +173,7 @@
       ],
       rule: "合言葉：変な形やカーブはそのまま求めない！「パタンと引っ越し」でカーブを消すか、「全体 − 白」で引き算しよう。",
       mission: {
-        prompt: "正方形ABCDの中の2つのかげをピッタリ合体させる『折り目の対角線』を引こう！（2点を選択）",
+        prompt: "2つのかげを重ねる「折り目の対角線」を引こう",
         hint: "おうぎ形の中心Aから、反対側の角Cへ向かって斜めに線を引いてみよう。",
         okMsg: "バッチリ！対角線ACを折り目にしてパタンと折ると、2つの曲線が合体してキレイに消えるよ。",
         nodes: [
@@ -190,7 +192,7 @@
   }
 
   /* ----------------------------------------------------------------------
-     ホーム画面の6ラボ一覧描画
+     ホーム画面の6ラボ一覧描画（説明文なし・シンプル構成）
      ---------------------------------------------------------------------- */
   function renderHomeGrid(member, onSelectLab) {
     const gridEl = document.getElementById("home-lab-grid");
@@ -212,10 +214,9 @@
         '<button type="button" class="lab-card-btn ' + (done ? "is-done" : "") + '" data-lab-id="' + esc(lab.id) + '">' +
         '<div class="lab-card-top">' +
         '<span class="lab-num-tag">Lab ' + lab.num + "</span>" +
-        '<span class="status-pill ' + (done ? "is-green" : "") + '">' + (done ? "習得済" : "実験する") + "</span>" +
+        '<span class="status-pill ' + (done ? "is-green" : "") + '">' + (done ? "習得済" : "ひらく") + "</span>" +
         "</div>" +
-        '<span class="lab-card-name">' + esc(lab.shortTitle) + "</span>" +
-        '<span class="lab-card-desc">' + esc(lab.desc) + "</span>" +
+        '<span class="lab-card-name">' + esc(lab.title) + "</span>" +
         "</button>"
       );
     }).join("");
@@ -230,7 +231,7 @@
   }
 
   /* ----------------------------------------------------------------------
-     各ラボのインタラクティブ実験SVG（Step 0）
+     各ラボのインタラクティブ実験SVG（Step 1：触って確認）
      ---------------------------------------------------------------------- */
   function renderLab1Experiment() {
     const mode = expState.mode || "slide";
@@ -243,11 +244,7 @@
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 192" role="img" aria-label="等積変形と底辺分けの実験">';
     svg += '<rect x="1" y="1" width="358" height="190" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* 上部タイトル（点Aと重ならない位置に固定） */
     svg += '<text x="16" y="20" font-size="11" font-weight="bold" fill="#64748b">平行な線（どこに動かしても高さは 6 cm のまま！）</text>';
-
-    /* 平行な2本線 */
     svg += '<line x1="16" y1="' + topY + '" x2="344" y2="' + topY + '" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" />';
     svg += '<line x1="16" y1="' + baseY + '" x2="344" y2="' + baseY + '" stroke="#94a3b8" stroke-width="2" />';
 
@@ -301,7 +298,6 @@
       '<label class="lab-slider-wrap"><span>てっぺんAを動かす</span>' +
       '<input type="range" id="lab1-slider" class="lab-slider" min="34" max="326" value="' + tx + '" />' +
       "</label>" +
-      '<p class="card-sub">スライダーを右端や左端まで動かして、すごく細長い形になっても面積が変わらないことを確かめよう！</p>' +
       "</div>"
     );
   }
@@ -315,13 +311,8 @@
     svg += '<rect x="1" y="1" width="358" height="196" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
 
     if (mode === "combine") {
-      const cx = 180;
-      const cy = 98;
-      const d = 66;
-      const x1 = cx - d;
-      const x2 = cx + d;
-      const y1 = cy - d;
-      const y2 = cy + d;
+      const cx = 180, cy = 98, d = 66;
+      const x1 = cx - d, x2 = cx + d, y1 = cy - d, y2 = cy + d;
 
       svg += '<rect x="' + x1 + '" y="' + y1 + '" width="' + (d * 2) + '" height="' + (d * 2) +
         '" fill="none" stroke="' + (count === 4 ? "#0f2942" : "#cbd5e1") + '" stroke-width="' + (count === 4 ? "2.4" : "1.4") +
@@ -401,42 +392,29 @@
     );
   }
 
-  /* Lab 3：三角形を左寄せ＋右側に専用寸法スペースを設けて文字かぶりを完全解消 */
   function renderLab3Experiment() {
     const mirrored = Boolean(expState.mirrored);
-    const ox = 36;
-    const oy = 114;
-    const R = 156;
-    const px = ox + R * Math.cos(Math.PI / 6); /* 171.1 */
-    const py = oy - R / 2; /* 36 */
-    const p2y = oy + R / 2; /* 192 */
-    const ax = ox + R; /* 192 */
+    const ox = 36, oy = 114, R = 156;
+    const px = ox + R * Math.cos(Math.PI / 6);
+    const py = oy - R / 2;
+    const p2y = oy + R / 2;
+    const ax = ox + R;
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 226" role="img" aria-label="30度の鏡写し実験">';
     svg += '<rect x="1" y="1" width="358" height="224" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* うっすら円弧 */
     svg += '<path d="M ' + ax + " " + oy + " A " + R + " " + R + " 0 0 0 " + px.toFixed(1) + " " + py + '" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />';
-
-    /* 元の30°二等辺三角形 OAP */
     svg += '<polygon points="' + ox + "," + oy + " " + ax + "," + oy + " " + px.toFixed(1) + "," + py + '" fill="#dbeafe" fill-opacity="0.7" stroke="#1976d2" stroke-width="2.2" />';
-
-    /* 高さの垂線 PH */
     svg += '<line x1="' + px.toFixed(1) + '" y1="' + py + '" x2="' + px.toFixed(1) + '" y2="' + oy + '" stroke="#dc2626" stroke-width="2.5" />';
     svg += '<rect x="' + (px - 10).toFixed(1) + '" y="' + (oy - 10) + '" width="10" height="10" fill="none" stroke="#dc2626" stroke-width="1.5" />';
-
-    /* 角度と長さラベル（重ならない余白位置に配置） */
     svg += '<text x="' + (ox + 34) + '" y="' + (oy - 7) + '" font-size="13" font-weight="bold" fill="#1d4ed8">30°</text>';
     svg += '<text x="86" y="60" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f2942">半径 12cm</text>';
 
     if (mirrored) {
-      /* 鏡写しした下の三角形（正三角形 OPP'） */
       svg += '<polygon points="' + ox + "," + oy + " " + px.toFixed(1) + "," + oy + " " + px.toFixed(1) + "," + p2y + '" fill="#fed7aa" fill-opacity="0.65" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 3" />';
       svg += '<polygon points="' + ox + "," + oy + " " + px.toFixed(1) + "," + py + " " + px.toFixed(1) + "," + p2y + '" fill="none" stroke="#dc2626" stroke-width="2.6" />';
       svg += '<text x="' + (ox + 34) + '" y="' + (oy + 18) + '" font-size="12" font-weight="bold" fill="#c2410c">30°</text>';
       svg += '<text x="128" y="' + (oy - 7) + '" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f2942">12cm</text>';
 
-      /* 右側の専用寸法スペース（Aの右外側にカッコ線と3段ラベルをスッキリ配置） */
       svg += '<line x1="' + (px + 4).toFixed(1) + '" y1="' + py + '" x2="224" y2="' + py + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />';
       svg += '<line x1="' + (px + 4).toFixed(1) + '" y1="' + p2y + '" x2="224" y2="' + p2y + '" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />';
       svg += '<path d="M 222 ' + py + " L 228 " + py + " L 228 " + p2y + " L 222 " + p2y + '" fill="none" stroke="#dc2626" stroke-width="2" />';
@@ -445,8 +423,6 @@
       svg += '<text x="236" y="' + (oy - 34) + '" font-size="13" font-weight="bold" fill="#1d4ed8">半分 ＝ 6cm！</text>';
       svg += '<text x="236" y="' + (oy + 4) + '" font-size="12.5" font-weight="bold" fill="#dc2626">ぜんぶで 12cm</text>';
       svg += '<text x="236" y="' + (oy + 42) + '" font-size="12.5" font-weight="bold" fill="#c2410c">半分 ＝ 6cm</text>';
-
-      /* 下部バナー（図と完全に分離） */
       svg += '<text x="180" y="214" text-anchor="middle" font-size="12" font-weight="bold" fill="#c2410c">30°＋30°＝60° → 1辺12cmの正三角形！</text>';
     } else {
       svg += '<text x="114" y="' + (oy + 22) + '" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f2942">底辺 OA ＝ 12cm</text>';
@@ -471,30 +447,18 @@
       '<button type="button" class="lab-action-btn ' + (!mirrored ? "is-active" : "") + '" data-exp-set="mirrored:0">もとの30°三角形</button>' +
       '<button type="button" class="lab-action-btn ' + (mirrored ? "is-active" : "") + '" data-exp-set="mirrored:1">下にパタンと鏡写し！</button>' +
       "</div>" +
-      '<p class="card-sub">' +
-      (mirrored
-        ? "30°＋30°＝60°で2辺が12cmだから「正三角形」に変身！右の辺も12cmなので、高さはその半分の 6cm になるよ。"
-        : "ボタンを押して下にそっくり同じ三角形をくっつけてみよう。何の形になるかな？") +
-      "</p></div>"
+      "</div>"
     );
   }
 
-  /* Lab 4：おうぎ形をやや右へ寄せて左の説明文との干渉を防止 */
   function renderLab4Experiment() {
     const beam = Boolean(expState.beam);
-    const ox = 278;
-    const oy = 172;
-    const R = 132;
-    const deg = Math.PI / 180;
+    const ox = 278, oy = 172, R = 132, deg = Math.PI / 180;
     function polar(a) { return { x: ox + R * Math.cos(a * deg), y: oy + R * Math.sin(a * deg) }; }
-    const A = polar(-90);
-    const P = polar(-120);
-    const Q = polar(-150);
-    const B = polar(-180);
+    const A = polar(-90), P = polar(-120), Q = polar(-150), B = polar(-180);
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 196" role="img" aria-label="円の中心ビームの実験">';
     svg += '<rect x="1" y="1" width="358" height="194" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
     svg += '<path d="M ' + ox + " " + oy + " L " + A.x.toFixed(1) + " " + A.y.toFixed(1) + " A " + R + " " + R + " 0 0 0 " + B.x.toFixed(1) + " " + B.y.toFixed(1) + ' Z" fill="#f8fafc" stroke="#0f2942" stroke-width="2" />';
     svg += '<polyline points="' + A.x.toFixed(1) + "," + A.y.toFixed(1) + " " + P.x.toFixed(1) + "," + P.y.toFixed(1) + " " + Q.x.toFixed(1) + "," + Q.y.toFixed(1) + " " + B.x.toFixed(1) + "," + B.y.toFixed(1) + '" fill="none" stroke="#475569" stroke-width="1.8" />';
 
@@ -502,7 +466,6 @@
       svg += '<polygon points="' + ox + "," + oy + " " + A.x.toFixed(1) + "," + A.y.toFixed(1) + " " + P.x.toFixed(1) + "," + P.y.toFixed(1) + '" fill="#dbeafe" fill-opacity="0.65" />';
       svg += '<polygon points="' + ox + "," + oy + " " + P.x.toFixed(1) + "," + P.y.toFixed(1) + " " + Q.x.toFixed(1) + "," + Q.y.toFixed(1) + '" fill="#fed7aa" fill-opacity="0.55" />';
       svg += '<polygon points="' + ox + "," + oy + " " + Q.x.toFixed(1) + "," + Q.y.toFixed(1) + " " + B.x.toFixed(1) + "," + B.y.toFixed(1) + '" fill="#dcfce7" fill-opacity="0.65" />';
-
       svg += '<line x1="' + ox + '" y1="' + oy + '" x2="' + P.x.toFixed(1) + '" y2="' + P.y.toFixed(1) + '" stroke="#dc2626" stroke-width="2.6" />';
       svg += '<line x1="' + ox + '" y1="' + oy + '" x2="' + Q.x.toFixed(1) + '" y2="' + Q.y.toFixed(1) + '" stroke="#dc2626" stroke-width="2.6" />';
 
@@ -537,19 +500,14 @@
       '<button type="button" class="lab-action-btn ' + (!beam ? "is-active" : "") + '" data-exp-set="beam:0">ビーム前</button>' +
       '<button type="button" class="lab-action-btn ' + (beam ? "is-active" : "") + '" data-exp-set="beam:1">中心OからP・Qへビーム！</button>' +
       "</div>" +
-      '<p class="card-sub">円のフチにある点と中心を結ぶと、必ず「半径」と同じ長さになり、隠れていた二等辺三角形や角度が一気に見えるようになります。</p>' +
       "</div>"
     );
   }
 
-  /* Lab 5：左に正多角形・右に解説ボックスを分けて重なりを完全解消 */
   function renderLab5Experiment() {
     const sides = expState.sides || 6;
     const cut = Boolean(expState.cut);
-    const cx = 108;
-    const cy = 100;
-    const R = 76;
-    const deg = Math.PI / 180;
+    const cx = 108, cy = 100, R = 76, deg = Math.PI / 180;
     const pts = [];
     for (let i = 0; i < sides; i++) {
       const a = (-90 + (360 / sides) * i) * deg;
@@ -557,7 +515,6 @@
     }
     const polyStr = pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
     const centerAngle = 360 / sides;
-
     const noteLine =
       sides === 6 ? "→ 正三角形が 6 個！" :
       sides === 8 ? "→ 45°の三角形が 8 個！" :
@@ -565,8 +522,6 @@
 
     let svg = '<svg class="geo-svg" viewBox="0 0 360 200" role="img" aria-label="正多角形のケーキカット実験">';
     svg += '<rect x="1" y="1" width="358" height="198" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
-
-    /* 左側：正多角形 */
     svg += '<polygon points="' + polyStr + '" fill="#ffffff" stroke="#0f2942" stroke-width="2.2" />';
 
     if (cut) {
@@ -577,7 +532,6 @@
       svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#1976d2" />';
     }
 
-    /* 右側：独立した解説カード（図形と絶対に重ならない） */
     svg += '<rect x="198" y="34" width="148" height="132" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />';
     if (cut) {
       svg += '<text x="272" y="60" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2942">正' + sides + "角形 ＝ " + sides + "等分</text>";
@@ -590,7 +544,6 @@
       svg += '<text x="272" y="112" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">下のボタンで</text>';
       svg += '<text x="272" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">中心からカット！</text>';
     }
-
     svg += "</svg>";
 
     return (
@@ -627,13 +580,10 @@
       svg = '<svg class="geo-svg" viewBox="-96 -18 360 198" role="img" aria-label="折り返しで曲線を消す実験">';
       svg += '<rect x="-95" y="-17" width="358" height="196" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />';
       svg += '<rect x="0" y="0" width="' + L + '" height="' + L + '" fill="#ffffff" stroke="#0f2942" stroke-width="2" />';
-
       svg += '<path d="M ' + L + " 0 L " + L + " " + L + " L " + e + " " + e + " A " + L + " " + L + " 0 0 0 " + L + ' 0 Z" fill="#94a3b8" fill-opacity="0.65" stroke="#0f2942" stroke-width="1.4" />';
-
       svg += '<g id="lab6-fold-piece" transform="' + tf + '">' +
         '<path d="M 0 ' + e + " L " + e + " " + e + " A " + L + " " + L + " 0 0 1 0 " + L + ' Z" fill="' + (folded ? "#fb923c" : "#94a3b8") + '" fill-opacity="0.78" stroke="' + (folded ? "#c2410c" : "#0f2942") + '" stroke-width="1.6" />' +
         "</g>";
-
       svg += '<path d="M ' + L + " 0 A " + L + " " + L + " 0 0 1 0 " + L + '" fill="none" stroke="#0f2942" stroke-width="1.8" />';
       svg += '<line x1="0" y1="0" x2="' + L + '" y2="' + L + '" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3" />';
       svg += '<line x1="0" y1="' + e + '" x2="' + e + '" y2="' + e + '" stroke="#0f2942" stroke-width="1.5" />';
@@ -665,13 +615,13 @@
       (mode === "fold"
         ? '<div class="lab-control-row"><button type="button" class="lab-action-btn is-active" data-exp-set="folded:' + (folded ? "0" : "1") + '">' +
           (folded ? "もとに戻す" : "対角線ACでパタンと折ってみる！") + "</button></div>"
-        : '<p class="card-sub">公式がない変な形でも、「計算できる大きな形 − 白い簡単な形」にすれば一瞬で解けるよ！</p>') +
+        : "") +
       "</div>"
     );
   }
 
   /* ----------------------------------------------------------------------
-     Step 2：2点タップで補助線を引くミニテストSVG
+     Step 2：補助線テストSVG
      ---------------------------------------------------------------------- */
   function renderMissionSvg(lab) {
     const m = lab.mission;
@@ -690,7 +640,6 @@
         svg += '<rect x="166" y="134" width="14" height="14" fill="none" stroke="#dc2626" stroke-width="1.8" />';
       }
     } else if (lab.id === "lab_deg30") {
-      /* うっすら円弧で OP＝OA を示す */
       svg += '<path d="M 298 148 A 240 240 0 0 0 266 28" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />';
       svg += '<polygon points="58,148 298,148 266,28" fill="#dbeafe" fill-opacity="0.5" stroke="#0f2942" stroke-width="2.2" />';
       svg += '<text x="104" y="140" font-size="13" font-weight="bold" fill="#1d4ed8">30°</text>';
@@ -744,7 +693,7 @@
   }
 
   /* ----------------------------------------------------------------------
-     ラボ画面の開閉・ステップ遷移・イベント結線
+     ラボ画面の開閉・3ステップ進行（0:しくみと合図 → 1:触って確認 → 2:補助線テスト）
      ---------------------------------------------------------------------- */
   function openLab(labId, callbacks) {
     activeLab = getLabById(labId);
@@ -753,7 +702,16 @@
     missionSelectedNode = null;
     missionSolved = false;
     missionErrorMsg = "";
-    expState = { mode: activeLab.id === "lab_equal_area" ? "slide" : activeLab.id === "lab_iso_right" ? "combine" : "fold", tx: 172, count: 1, cut: 0, mirrored: 0, beam: 0, sides: 6, folded: 0 };
+    expState = {
+      mode: activeLab.id === "lab_equal_area" ? "slide" : activeLab.id === "lab_iso_right" ? "combine" : "fold",
+      tx: 172,
+      count: 1,
+      cut: 0,
+      mirrored: 0,
+      beam: 0,
+      sides: 6,
+      folded: 0
+    };
 
     const badge = document.getElementById("lab-badge");
     const title = document.getElementById("lab-title");
@@ -823,6 +781,23 @@
     if (prevBtn) prevBtn.disabled = activeStep === 0;
 
     if (activeStep === 0) {
+      /* 1. しくみと合図（前振り → 合図 → 合言葉） */
+      body.onclick = null;
+      const cuesHtml = activeLab.cues.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("");
+      body.innerHTML =
+        '<div class="lab-intro-card"><p>' + esc(activeLab.intro) + "</p></div>" +
+        '<div class="lab-cue-card">' +
+        "<h4>このワザを使う合図（ねらい目）</h4>" +
+        "<ul>" + cuesHtml + "</ul>" +
+        "</div>" +
+        '<div class="lab-rule-banner">' + esc(activeLab.rule) + "</div>";
+
+      if (nextBtn) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = "実際に触って確認する ＞";
+      }
+    } else if (activeStep === 1) {
+      /* 2. 触って確認（インタラクティブ実験） */
       let html = "";
       if (activeLab.id === "lab_equal_area") html = renderLab1Experiment();
       else if (activeLab.id === "lab_iso_right") html = renderLab2Experiment();
@@ -836,38 +811,35 @@
 
       if (nextBtn) {
         nextBtn.disabled = false;
-        nextBtn.textContent = "つぎへ（合図とワザを確認） ＞";
-      }
-    } else if (activeStep === 1) {
-      const cuesHtml = activeLab.cues.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("");
-      body.innerHTML =
-        '<div class="lab-cue-card">' +
-        "<h4>このワザを使う「合図（ねらい目）」</h4>" +
-        "<ul>" + cuesHtml + "</ul>" +
-        "</div>" +
-        '<div class="lab-rule-banner">' + esc(activeLab.rule) + "</div>" +
-        '<p class="card-sub">合図を見つけたら手が勝手に動くように、次の「補助線テスト」で実際に線を引いてみよう！</p>';
-
-      if (nextBtn) {
-        nextBtn.disabled = false;
-        nextBtn.textContent = "補助線テスト（2点タップ）へ ＞";
+        nextBtn.textContent = "補助線テストへ ＞";
       }
     } else {
+      /* 3. 補助線テスト（フラット見出し帯＋2点タップ） */
+      const selPill = missionSelectedNode && !missionSolved
+        ? '<span class="lab-selected-pill">選択中：点 ' + esc(missionSelectedNode) + "</span>"
+        : "";
+
       body.innerHTML =
-        '<div class="lab-mission-banner">' + esc(activeLab.mission.prompt) + "</div>" +
+        '<div class="lab-mission-header">' +
+        '<span class="lab-mission-kicker">補助線テスト</span>' +
+        '<p class="lab-mission-title">' + esc(activeLab.mission.prompt) + "</p>" +
+        '<div class="lab-mission-guide-row">' +
+        '<span class="lab-mission-guide">青い点を2つタップして線を結びます</span>' +
+        selPill +
+        "</div>" +
+        "</div>" +
         '<div class="lab-svg-stage">' + renderMissionSvg(activeLab) + "</div>" +
         (missionSolved
           ? '<div class="feedback-box is-ok">' + esc(activeLab.mission.okMsg) + "</div>"
           : missionErrorMsg
             ? '<div class="feedback-box is-ng">' + esc(missionErrorMsg) + "</div>"
-            : '<p class="card-sub">青い丸を2つタップすると補助線が引けます。（選択中：' + (missionSelectedNode || "なし") + "）</p>");
+            : "");
 
       body.onclick = function (ev) {
         if (missionSolved) return;
         const g = ev.target.closest("[data-tap-node]");
         if (!g) return;
-        const nid = g.getAttribute("data-tap-node");
-        handleMissionTap(nid);
+        handleMissionTap(g.getAttribute("data-tap-node"));
       };
 
       if (nextBtn) {
@@ -877,7 +849,7 @@
           nextBtn.textContent = nextLab ? "次の Lab " + nextLab.num + " へ進む ＞" : "全6ラボ完了！ホームへ戻る";
         } else {
           nextBtn.disabled = true;
-          nextBtn.textContent = "正しい2点をタップして補助線を引こう";
+          nextBtn.textContent = "2つの点を結んでクリアしよう";
         }
       }
     }
@@ -982,6 +954,7 @@
     const lab = getLabById(labId);
     const cuesHtml = lab.cues.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("");
     return (
+      '<div class="lab-intro-card"><p>' + esc(lab.intro) + "</p></div>" +
       '<div class="lab-rule-banner">' + esc(lab.rule) + "</div>" +
       '<div class="lab-cue-card"><h4>このワザを使う合図（ねらい目）</h4><ul>' + cuesHtml + "</ul></div>"
     );
