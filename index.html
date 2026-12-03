@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2942" />
-  <title>図解マスター：第1章 面積の分割・等積変形</title>
+  <title>図解マスター：図形実験室 ＆ 第1章 面積の分割・等積変形</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -17,9 +17,9 @@
 
     <div class="topbar-title-text">図解マスター</div>
 
-    <div class="topbar-stat-pill" title="クリアしたステージ数">
+    <div class="topbar-stat-pill" title="実験室とステージの制覇数">
       <span>制覇</span>
-      <strong id="topbar-stars">0 / 8</strong>
+      <strong id="topbar-stars">0 / 14</strong>
     </div>
   </header>
 
@@ -27,31 +27,29 @@
   <main id="screen-home" class="screen">
     <div class="screen-inner">
       <section class="hero-banner">
-        <span class="hero-tag">第1章 ｜ 小5・受験図形</span>
-        <h1 class="hero-title">面積の分割・等積変形</h1>
-        <p class="hero-desc">計算は紙と鉛筆で自力で！アプリが「どこを見て・どう補助線を引くか」を順番どおりにガイドします。</p>
+        <span class="hero-tag">小5・受験図形 ｜ 触って納得するステップアップ</span>
+        <h1 class="hero-title">図形実験室 ＆ 面積の分割・等積変形</h1>
+        <p class="hero-desc">まずは実験室で6つの基本ワザを触って発見。次に「作戦ブリーフィング」で全体像を見てから、紙と鉛筆で自力計算しよう。</p>
       </section>
 
-      <!-- Step 0：武器の伝授（入門スライド） -->
-      <section class="clean-card intro-banner-card">
-        <div class="card-row">
-          <div class="badge-square is-navy">Step 0</div>
-          <div class="card-row-body">
-            <div class="card-title-row">
-              <h2 class="card-title">面積を解く「3つの武器」</h2>
-              <span id="home-intro-status" class="status-pill">未受講</span>
-            </div>
-            <p class="card-sub">ケーキカット・パタンと引っ越し・30°の秘密を1分で確認</p>
+      <!-- Step 0：図形実験室（全6ラボ） -->
+      <section class="clean-card">
+        <div class="card-head-between">
+          <div>
+            <span class="status-pill is-blue">Step 0 ｜ 共通の基本ワザ</span>
+            <h2 class="card-title" style="margin-top:4px;">触って納得！図形実験室（全6ラボ）</h2>
           </div>
-          <button type="button" id="btn-open-intro" class="cta-btn is-navy">みる</button>
+          <span id="home-lab-progress" class="status-pill">習得 0 / 6</span>
         </div>
+        <p class="card-sub" style="margin-bottom:12px;">難しい問題に入る前に、補助線の合図と図形の仕組みを動かして体感しよう。</p>
+        <div id="home-lab-grid" class="lab-grid"></div>
       </section>
 
-      <!-- 4つのステージ一覧 -->
+      <!-- 第1章：4つのステージ一覧 -->
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title">ステップアップ道場（全4ステージ）</h2>
-          <span class="section-note">まず「ナビつき」→ 慣れたら「自力」</span>
+          <h2 class="section-title">第1章：面積の分割・等積変形（全4ステージ）</h2>
+          <span class="section-note">作戦＆ナビ → 自力チャレンジ</span>
         </div>
         <div id="home-stage-list" class="stage-list"></div>
       </section>
@@ -67,41 +65,80 @@
     </div>
   </main>
 
-  <!-- 2. Step 0：武器の伝授（3枚スライド入門） -->
-  <section id="screen-intro" class="screen" hidden>
+  <!-- 2. 図形実験室（全6ラボ共通画面） -->
+  <section id="screen-lab" class="screen" hidden>
     <div class="screen-inner">
-      <div class="clean-card intro-shell">
+      <div class="clean-card lab-shell">
         <div class="card-head-between">
-          <span class="status-pill is-blue">Step 0 ｜ 攻略の型</span>
-          <button type="button" id="btn-intro-exit" class="pill-btn">ホームへ戻る</button>
+          <span id="lab-badge" class="status-pill is-blue">Lab 1 / 6</span>
+          <button type="button" id="btn-lab-exit" class="pill-btn">ホームへ戻る</button>
         </div>
 
-        <h2 class="screen-heading">面積の難問を解く「3つの武器」</h2>
+        <h2 id="lab-title" class="screen-heading" style="margin:0;">等積変形と底辺分け</h2>
 
-        <div id="intro-stepper" class="intro-stepper" role="tablist">
-          <button type="button" class="step-tab is-active" data-slide="0">武器1：ケーキカット</button>
-          <button type="button" class="step-tab" data-slide="1">武器2：引っ越し変形</button>
-          <button type="button" class="step-tab" data-slide="2">武器3：30°の半分</button>
+        <!-- ラボ内3ステップ（発見 → 整理 → 補助線ミッション） -->
+        <div id="lab-stepper" class="intro-stepper" role="tablist">
+          <button type="button" class="step-tab is-active" data-lab-step="0">1. 触って発見</button>
+          <button type="button" class="step-tab" data-lab-step="1">2. 合図とワザ</button>
+          <button type="button" class="step-tab" data-lab-step="2">3. 補助線テスト</button>
         </div>
 
-        <div id="intro-slide-body" class="intro-slide-body"></div>
+        <!-- ラボ本体 -->
+        <div id="lab-body" class="lab-body"></div>
 
+        <!-- ラボ下部ナビ -->
         <div class="intro-nav-row">
-          <button type="button" id="btn-intro-prev" class="secondary-btn">＜ まえへ</button>
-          <button type="button" id="btn-intro-next" class="primary-btn">つぎへ ＞</button>
+          <button type="button" id="btn-lab-prev" class="secondary-btn">＜ まえへ</button>
+          <button type="button" id="btn-lab-next" class="primary-btn">つぎへ ＞</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. プレイ画面（ナビつき練習・自力チャレンジ共通） -->
+  <!-- 3. 作戦ブリーフィング画面（解き方の全体像・使う知識A/B/C） -->
+  <section id="screen-briefing" class="screen" hidden>
+    <div class="screen-inner">
+      <div class="clean-card briefing-shell">
+        <div class="card-head-between">
+          <span id="briefing-badge" class="status-pill is-blue">作戦ブリーフィング</span>
+          <button type="button" id="btn-briefing-back" class="pill-btn">ホームへ戻る</button>
+        </div>
+
+        <h2 id="briefing-stage-title" class="screen-heading" style="margin:0;">Stage 1 の作戦会議</h2>
+
+        <div id="briefing-preview-svg" class="briefing-preview-box"></div>
+
+        <div class="briefing-block">
+          <h3 class="briefing-label">1. この図形の特徴</h3>
+          <p id="briefing-feature" class="briefing-text"></p>
+        </div>
+
+        <div class="briefing-block">
+          <h3 class="briefing-label">2. 使う大切な知識（タップで復習できます）</h3>
+          <div id="briefing-knowledge-list" class="knowledge-chip-list"></div>
+        </div>
+
+        <div class="briefing-block is-roadmap">
+          <h3 class="briefing-label">3. ゴールまでのあらすじ（解き方の地図）</h3>
+          <ol id="briefing-roadmap" class="briefing-roadmap-list"></ol>
+        </div>
+
+        <button type="button" id="btn-briefing-start" class="primary-btn">作戦OK！ステップ1へ進む</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. プレイ画面（ナビつき練習・自力チャレンジ共通） -->
   <section id="screen-play" class="screen play-screen" hidden>
     <div class="play-header">
       <div class="play-header-left">
         <span id="play-mode-badge" class="status-pill is-blue">ナビつき練習</span>
         <strong id="play-stage-title" class="play-stage-title">Stage 1</strong>
       </div>
-      <button type="button" id="btn-play-quit" class="pill-btn">ホームへ</button>
+      <div class="play-header-right">
+        <button type="button" id="btn-play-briefing" class="pill-btn is-blue-pill" hidden>作戦を見る</button>
+        <button type="button" id="btn-play-quit" class="pill-btn">ホームへ</button>
+      </div>
     </div>
 
     <div id="play-scroll-area" class="play-scroll-area">
@@ -119,7 +156,7 @@
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
               </svg>
-              <span id="pad-toggle-label">書き込みメモ：OFF</span>
+              <span id="pad-toggle-label">メモ：OFF</span>
             </button>
 
             <div id="pad-tools" class="pad-tools" hidden>
@@ -129,7 +166,7 @@
               <button type="button" id="btn-pad-clear" class="tool-mini-btn">全消し</button>
             </div>
 
-            <button type="button" id="btn-replay-anim" class="tool-mini-btn is-accent" hidden>動きを再生</button>
+            <button type="button" id="btn-stage-experiment" class="tool-mini-btn is-accent" hidden>動かしてみる</button>
           </div>
 
           <div id="diagram-box" class="diagram-box">
@@ -153,7 +190,7 @@
           <div id="play-hint-box" class="solo-hint-box" hidden></div>
         </div>
 
-        <!-- 現在のステップ（選択 or 数値入力） -->
+        <!-- 現在のステップ（実験操作・選択・数値入力） -->
         <div id="play-step-card" class="step-work-card"></div>
 
         <!-- フィードバック表示エリア -->
@@ -186,7 +223,7 @@
     </div>
   </section>
 
-  <!-- 4. クリア＆ふりかえり画面 -->
+  <!-- 5. クリア＆ふりかえり画面 -->
   <section id="screen-clear" class="screen" hidden>
     <div class="screen-inner">
       <div class="clean-card clear-card">
@@ -210,7 +247,7 @@
     </div>
   </section>
 
-  <!-- 5. メンバー管理画面 -->
+  <!-- 6. メンバー管理画面 -->
   <section id="screen-settings" class="screen" hidden>
     <div class="screen-inner">
       <div class="clean-card">
@@ -239,7 +276,7 @@
     </div>
   </section>
 
-  <!-- 保護者パスモーダル（1192296） -->
+  <!-- モーダル1：保護者パス（1192296） -->
   <div id="modal-pin" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
       <div class="card-head-between">
@@ -266,11 +303,35 @@
     </div>
   </div>
 
+  <!-- モーダル2：実験室ミニ復習カード（プレイ中・作戦会議から呼び出し） -->
+  <div id="modal-lab-ref" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="lab-ref-title">
+      <div class="card-head-between">
+        <span id="lab-ref-badge" class="status-pill is-blue">実験室メモ</span>
+        <button type="button" id="btn-close-lab-ref" class="pill-btn">とじる</button>
+      </div>
+      <h3 id="lab-ref-title" class="modal-title">ワザのおさらい</h3>
+      <div id="lab-ref-body" class="lab-ref-body"></div>
+    </div>
+  </div>
+
+  <!-- モーダル3：作戦カード見返し（ナビプレイ中） -->
+  <div id="modal-briefing-ref" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true">
+      <div class="card-head-between">
+        <span class="status-pill is-blue">作戦カード</span>
+        <button type="button" id="btn-close-briefing-ref" class="pill-btn">とじる</button>
+      </div>
+      <div id="briefing-ref-body" class="lab-ref-body"></div>
+    </div>
+  </div>
+
   <!-- トースト通知 -->
   <div id="toast-banner" class="toast-banner" hidden></div>
 
   <script src="./js/store.js"></script>
   <script src="./js/scratchpad.js"></script>
+  <script src="./js/labs.js"></script>
   <script src="./data/area_stages.js"></script>
   <script src="./js/main.js"></script>
 </body>
