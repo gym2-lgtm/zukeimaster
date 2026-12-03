@@ -218,10 +218,7 @@
         const done = global.ZukeiStore && global.ZukeiStore.isLabDone(lid);
         return (
           '<button type="button" class="knowledge-chip-btn" data-ref-lab="' + esc(lid) + '">' +
-          '<span class="knowledge-chip-main">' +
           '<span class="knowledge-chip-title">【' + labels[idx] + "】Lab " + lab.num + "：" + esc(lab.shortTitle) + (done ? "（習得済）" : "") + "</span>" +
-          '<span class="knowledge-chip-sub">' + esc(lab.desc) + "</span>" +
-          "</span>" +
           '<span class="knowledge-chip-arrow">復習 ＞</span>' +
           "</button>"
         );
