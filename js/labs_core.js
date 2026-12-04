@@ -185,6 +185,17 @@
     }
   }
 
+  function wrapExperimentLayout(rawHtml) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = rawHtml;
+    const svgStage = tmp.querySelector(".lab-svg-stage");
+    if (!svgStage) return rawHtml;
+    const leftHtml = svgStage.outerHTML;
+    svgStage.remove();
+    const rightHtml = tmp.innerHTML;
+    return '<div class="lab-exp-grid">' + leftHtml + '<div class="lab-exp-right">' + rightHtml + "</div></div>";
+  }
+
   function renderLabStep() {
     if (!activeLab) return;
     const body = document.getElementById("lab-body");
@@ -214,7 +225,7 @@
         nextBtn.textContent = "実際に触って確認する ＞";
       }
     } else if (activeStep === 1) {
-      body.innerHTML = activeLab.renderExperiment(expState);
+      body.innerHTML = wrapExperimentLayout(activeLab.renderExperiment(expState));
       bindExperimentEvents(body);
 
       if (nextBtn) {

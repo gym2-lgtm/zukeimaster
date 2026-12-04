@@ -20,6 +20,7 @@
   let soloHintStep = 0;
   let numericInput = "";
   let inputLocked = false;
+  let keypadOpen = false;
   let lastParamByStage = {};
 
   let padEnabled = false;
@@ -84,10 +85,54 @@
     });
   }
 
+  function getCurrentUnit() {
+    if (!activeInstance) return "";
+    if (activeMode === "navi") {
+      const st = activeInstance.steps[stepIndex];
+      return st ? (st.unit != null ? st.unit : "") : "";
+    }
+    return activeInstance.unit || "";
+  }
+
+  function syncKeypadStateUi() {
+    const dock = document.getElementById("play-keypad-dock");
+    const backdrop = document.getElementById("play-keypad-backdrop");
+    const slotBtn = document.getElementById("btn-open-keypad");
+    const toggleChip = document.getElementById("btn-toggle-keypad-chip");
+    const prevVal = document.getElementById("keypad-preview-val");
+    const prevUnit = document.getElementById("keypad-preview-unit");
+
+    if (dock) dock.hidden = !keypadOpen;
+    if (backdrop) backdrop.hidden = !keypadOpen;
+    if (slotBtn) slotBtn.classList.toggle("is-open", keypadOpen);
+    if (toggleChip) {
+      toggleChip.classList.toggle("is-open", keypadOpen);
+      toggleChip.textContent = keypadOpen ? "テンキーをとじる" : "テンキーをひらく";
+    }
+    if (prevVal) prevVal.textContent = numericInput || "？";
+    if (prevUnit) prevUnit.textContent = getCurrentUnit();
+  }
+
+  function openKeypad() {
+    if (inputLocked || !activeInstance) return;
+    if (activeMode === "navi") {
+      const step = activeInstance.steps[stepIndex];
+      if (!step || step.type !== "number") return;
+    }
+    keypadOpen = true;
+    syncKeypadStateUi();
+  }
+
+  function closeKeypad() {
+    keypadOpen = false;
+    syncKeypadStateUi();
+  }
+
   function showScreen(id) {
     document.querySelectorAll(".screen").forEach(function (sec) {
       sec.hidden = sec.id !== id;
     });
+    if (id !== "screen-play") closeKeypad();
     document.body.classList.toggle("is-playing", id === "screen-play");
     global.scrollTo(0, 0);
   }
@@ -336,6 +381,7 @@
     soloHintStep = 0;
     numericInput = "";
     inputLocked = false;
+    closeKeypad();
 
     diagramReveal = activeMode === "navi" && activeInstance.steps[0]
       ? activeInstance.steps[0].revealDuring
@@ -502,8 +548,30 @@
           "</div>";
       }
 
+      const buildAnswerBoxHtml = function (unitStr) {
+        const isEmpty = !numericInput;
+        const valHtml = isEmpty
+          ? '<svg class="answer-slot-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="10" y2="15"></line><line x1="14" y1="15" x2="16" y2="15"></line></svg><span>タップして入力</span>'
+          : esc(numericInput);
+        return (
+          '<div class="answer-input-wrap">' +
+          '<div class="answer-display-row">' +
+          '<button type="button" id="btn-open-keypad" class="answer-slot-btn ' + (isEmpty ? "is-empty" : "") + (keypadOpen ? " is-open" : "") + '">' +
+          '<span id="play-answer-slot">' + valHtml + "</span>" +
+          "</button>" +
+          (unitStr ? '<span class="answer-unit">' + esc(unitStr) + "</span>" : "") +
+          '<button type="button" id="btn-inline-submit" class="inline-submit-btn">答える</button>' +
+          "</div>" +
+          '<div class="answer-helper-row">' +
+          '<span class="answer-helper-note">PCはそのまま数字キーで入力OK</span>' +
+          '<button type="button" id="btn-toggle-keypad-chip" class="keypad-toggle-chip ' + (keypadOpen ? "is-open" : "") + '">' + (keypadOpen ? "テンキーをとじる" : "テンキーをひらく") + "</button>" +
+          "</div>" +
+          "</div>"
+        );
+      };
+
       if (step.type === "choice") {
-        if (dock) dock.hidden = true;
+        closeKeypad();
         stepCard.innerHTML =
           '<div class="step-top-row"><span class="step-kicker">' + esc(step.kicker) + "</span>" + labBtnHtml + "</div>" +
           '<p class="step-prompt">' + esc(step.prompt) + "</p>" +
@@ -517,16 +585,13 @@
             .join("") +
           "</div>";
       } else {
-        if (dock) dock.hidden = false;
+        syncKeypadStateUi();
         stepCard.innerHTML =
           '<div class="step-top-row"><span class="step-kicker">' + esc(step.kicker) + "</span>" + labBtnHtml + "</div>" +
           '<p class="step-prompt">' + esc(step.prompt) + "</p>" +
           expHtml +
           '<p class="step-sub-guide">' + esc(step.subGuide) + "</p>" +
-          '<div class="answer-display-row">' +
-          '<div id="play-answer-slot" class="answer-slot">' + esc(numericInput || "？") + "</div>" +
-          '<span class="answer-unit">' + esc(step.unit || "cm²") + "</span>" +
-          "</div>";
+          buildAnswerBoxHtml(step.unit != null ? step.unit : "cm²");
       }
 
       stepCard.onclick = function (ev) {
@@ -540,6 +605,20 @@
           toggleStepExperiment(step.experiment);
           return;
         }
+        if (ev.target.closest("#btn-open-keypad")) {
+          if (keypadOpen) closeKeypad();
+          else openKeypad();
+          return;
+        }
+        if (ev.target.closest("#btn-toggle-keypad-chip")) {
+          if (keypadOpen) closeKeypad();
+          else openKeypad();
+          return;
+        }
+        if (ev.target.closest("#btn-inline-submit")) {
+          submitNumericAnswer();
+          return;
+        }
         if (inputLocked || step.type !== "choice") return;
         const chBtn = ev.target.closest("button[data-choice-idx]");
         if (!chBtn) return;
@@ -550,7 +629,7 @@
       if (dominoBar) dominoBar.hidden = true;
       if (logList) logList.hidden = true;
       if (hintBar) hintBar.hidden = false;
-      if (dock) dock.hidden = false;
+      syncKeypadStateUi();
 
       if (hintBtn) {
         const maxH = activeInstance.soloHints.length;
@@ -565,21 +644,57 @@
           .join("");
       }
 
-      stepCard.onclick = null;
+      const isEmptySolo = !numericInput;
+      const soloValHtml = isEmptySolo
+        ? '<svg class="answer-slot-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="10" y2="15"></line><line x1="14" y1="15" x2="16" y2="15"></line></svg><span>タップして入力</span>'
+        : esc(numericInput);
+
       stepCard.innerHTML =
         '<span class="step-kicker">自力チャレンジ ｜ 紙と鉛筆で計算して答えよう</span>' +
         '<p class="step-prompt">' + esc(activeInstance.soloPrompt || ("かげをつけた部分の面積は何 " + activeInstance.unit + " ですか？")) + "</p>" +
         '<p class="step-sub-guide">必要なら図の上の「メモ」で補助線を引いて考えてみよう。</p>' +
+        '<div class="answer-input-wrap">' +
         '<div class="answer-display-row">' +
-        '<div id="play-answer-slot" class="answer-slot">' + esc(numericInput || "？") + "</div>" +
-        '<span class="answer-unit">' + esc(activeInstance.unit) + "</span>" +
+        '<button type="button" id="btn-open-keypad" class="answer-slot-btn ' + (isEmptySolo ? "is-empty" : "") + (keypadOpen ? " is-open" : "") + '">' +
+        '<span id="play-answer-slot">' + soloValHtml + "</span>" +
+        "</button>" +
+        (activeInstance.unit ? '<span class="answer-unit">' + esc(activeInstance.unit) + "</span>" : "") +
+        '<button type="button" id="btn-inline-submit" class="inline-submit-btn">答える</button>' +
+        "</div>" +
+        '<div class="answer-helper-row">' +
+        '<span class="answer-helper-note">PCはそのまま数字キーで入力OK</span>' +
+        '<button type="button" id="btn-toggle-keypad-chip" class="keypad-toggle-chip ' + (keypadOpen ? "is-open" : "") + '">' + (keypadOpen ? "テンキーをとじる" : "テンキーをひらく") + "</button>" +
+        "</div>" +
         "</div>";
+
+      stepCard.onclick = function (ev) {
+        if (ev.target.closest("#btn-open-keypad") || ev.target.closest("#btn-toggle-keypad-chip")) {
+          if (keypadOpen) closeKeypad();
+          else openKeypad();
+          return;
+        }
+        if (ev.target.closest("#btn-inline-submit")) {
+          submitNumericAnswer();
+          return;
+        }
+      };
     }
   }
 
   function updateAnswerSlot() {
+    const slotBtn = document.getElementById("btn-open-keypad");
     const slot = document.getElementById("play-answer-slot");
-    if (slot) slot.textContent = numericInput || "？";
+    const isEmpty = !numericInput;
+    if (slotBtn) slotBtn.classList.toggle("is-empty", isEmpty);
+    if (slot) {
+      if (isEmpty) {
+        slot.innerHTML = '<svg class="answer-slot-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="10" y2="15"></line><line x1="14" y1="15" x2="16" y2="15"></line></svg><span>タップして入力</span>';
+      } else {
+        slot.textContent = numericInput;
+      }
+    }
+    const prevVal = document.getElementById("keypad-preview-val");
+    if (prevVal) prevVal.textContent = numericInput || "？";
   }
 
   function showFeedback(isOk, text) {
@@ -605,6 +720,7 @@
 
   function completeCurrentNaviStep(step) {
     inputLocked = true;
+    closeKeypad();
     dominoLogs.push(step.logText);
 
     const shouldAnimFold = Boolean(step.triggerFold && !diagramMoved);
@@ -652,6 +768,7 @@
         completeCurrentNaviStep(step);
       } else {
         playNgSound();
+        if (global.innerWidth < 840) closeKeypad();
         showFeedback(false, "おしい！もう一度紙で計算してみよう。ヒント：" + step.wrongHint);
       }
     } else {
@@ -659,6 +776,7 @@
         finishStage();
       } else {
         playNgSound();
+        if (global.innerWidth < 840) closeKeypad();
         showFeedback(false, "おしい！計算を見直すか、上の「ヒントを見る」を1段階だけ開いてみよう。");
       }
     }
@@ -711,6 +829,11 @@
       stepExpFlags.showBeam = true;
       stepExpFlags.mirror21 = true;
       stepExpFlags.showExtend = true;
+      stepExpFlags.sortRope = true;
+      stepExpFlags.sortRope6 = true;
+      stepExpFlags.groupPi = true;
+      stepExpFlags.sortRing = true;
+      stepExpFlags.mergeArcs = true;
     }
 
     playTone(520, 0.09, "sine", 0.06);
@@ -749,7 +872,7 @@
       diagHost.innerHTML = activeStage.renderSvg(activeInstance.params, {
         reveal: 5,
         moved: Boolean(activeStage.hasAnim),
-        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true, showMarks: true, showParallel: true, showSlipper: true, showBeam: true, mirror21: true, showExtend: true }
+        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true, showMarks: true, showParallel: true, showSlipper: true, showBeam: true, mirror21: true, showExtend: true, sortRope: true, sortRope6: true, groupPi: true, sortRing: true, mergeArcs: true }
       });
     }
 
@@ -898,6 +1021,8 @@
       if (!btn) return;
       handleKeypad(btn.getAttribute("data-key"));
     };
+    document.getElementById("btn-close-keypad").onclick = closeKeypad;
+    document.getElementById("play-keypad-backdrop").onclick = closeKeypad;
 
     global.addEventListener("keydown", function (ev) {
       const playSec = document.getElementById("screen-play");
@@ -908,7 +1033,7 @@
       if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); handleKeypad(ev.key); }
       else if (ev.key === ".") { ev.preventDefault(); handleKeypad("."); }
       else if (ev.key === "Backspace") { ev.preventDefault(); handleKeypad("BS"); }
-      else if (ev.key === "Escape") { ev.preventDefault(); handleKeypad("C"); }
+      else if (ev.key === "Escape") { ev.preventDefault(); if (numericInput) handleKeypad("C"); else closeKeypad(); }
       else if (ev.key === "Enter") { ev.preventDefault(); handleKeypad("ENTER"); }
     });
 
