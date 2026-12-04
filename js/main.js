@@ -324,6 +324,8 @@
     document.getElementById("briefing-badge").textContent = "Stage " + activeStage.num + " ｜ 作戦ブリーフィング";
     document.getElementById("briefing-stage-title").textContent = activeStage.title;
     document.getElementById("briefing-preview-svg").innerHTML = activeStage.renderSvg(previewInst.params, { reveal: 0, moved: false });
+    const probEl = document.getElementById("briefing-problem-text");
+    if (probEl) probEl.textContent = previewInst.problemText || "";
     document.getElementById("briefing-feature").textContent = b.feature;
 
     const kList = document.getElementById("briefing-knowledge-list");

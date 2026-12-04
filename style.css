@@ -1700,3 +1700,33 @@ body.is-playing .app-topbar {
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
   }
 }
+
+
+/* 作戦ブリーフィング画面：左カラムの問題文カード */
+.briefing-problem-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.briefing-problem-label {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0f2942;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.briefing-problem-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: bold;
+  color: #0f172a;
+}
