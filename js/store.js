@@ -57,7 +57,15 @@
         stage_ch5_roll_sector: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch5_roll_sq_out: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch5_roll_tri_out: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
-        stage_ch5_roll_sq_in: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
+        stage_ch5_roll_sq_in: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_rakusei12: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q221: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q223: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q102: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q103: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q115: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q254: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch6_q255: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
       }
     };
   }
