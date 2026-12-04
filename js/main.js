@@ -841,6 +841,12 @@
       stepExpFlags.splitClover4 = true;
       stepExpFlags.splitOuter = true;
       stepExpFlags.colorSpiral = true;
+      stepExpFlags.rollTri = true;
+      stepExpFlags.rollRect = true;
+      stepExpFlags.rollSector = true;
+      stepExpFlags.sortSqOut = true;
+      stepExpFlags.sortTriOut = true;
+      stepExpFlags.rollSqIn = true;
     }
 
     playTone(520, 0.09, "sine", 0.06);
@@ -879,7 +885,7 @@
       diagHost.innerHTML = activeStage.renderSvg(activeInstance.params, {
         reveal: 5,
         moved: Boolean(activeStage.hasAnim),
-        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true, showMarks: true, showParallel: true, showSlipper: true, showBeam: true, mirror21: true, showExtend: true, sortRope: true, sortRope6: true, groupPi: true, sortRing: true, mergeArcs: true, beamOnigiri: true, beamCushion: true, mergeReuleaux: true, beamCircles3: true, splitClover4: true, splitOuter: true, colorSpiral: true }
+        expFlags: { showHeight: true, mirror30: true, merge180: true, rotBack: true, showMarks: true, showParallel: true, showSlipper: true, showBeam: true, mirror21: true, showExtend: true, sortRope: true, sortRope6: true, groupPi: true, sortRing: true, mergeArcs: true, beamOnigiri: true, beamCushion: true, mergeReuleaux: true, beamCircles3: true, splitClover4: true, splitOuter: true, colorSpiral: true, rollTri: true, rollRect: true, rollSector: true, sortSqOut: true, sortTriOut: true, rollSqIn: true }
       });
     }
 

@@ -51,7 +51,13 @@
         stage_ch4_circles3: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch4_clover4: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch4_poly_outer: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
-        stage_ch4_spiral: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
+        stage_ch4_spiral: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_tri: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_rect: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_sector: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_sq_out: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_tri_out: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch5_roll_sq_in: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
       }
     };
   }
