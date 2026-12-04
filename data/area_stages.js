@@ -1329,7 +1329,7 @@
     { id: "ch1", name: "第1章：面積の分割・等積変形（全7問）", recLabs: ["lab_equal_area", "lab_iso_right", "lab_deg30", "lab_center_beam", "lab_cake_cut", "lab_curve_clear"] },
     { id: "ch2", name: "第2章：角度・折り返し・辺の長さ（全8問）", recLabs: ["lab_polygon_angle", "lab_fold_angle", "lab_center_beam", "lab_deg30"] },
     { id: "ch3", name: "第3章：周りの長さ① ひもかけ・半円（全5問）", recLabs: ["lab_perimeter_sort", "lab_center_beam"] },
-    { id: "ch4", name: "第4章：周りの長さ② 曲線合体・花びら（全7問・次期追加）", recLabs: ["lab_perimeter_sort", "lab_polygon_angle", "lab_center_beam"] },
+    { id: "ch4", name: "第4章：周りの長さ② 曲線合体・花びら（全7問）", recLabs: ["lab_perimeter_sort", "lab_polygon_angle", "lab_center_beam"] },
     { id: "ch5", name: "第5章：図形の転がり・点の移動（全6問・次期追加）", recLabs: ["lab_rolling", "lab_perimeter_sort"] }
   ];
 

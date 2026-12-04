@@ -44,7 +44,14 @@
         stage_ch3_cans6: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch3_semis3: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
         stage_ch3_sector_ring: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
-        stage_ch3_leaf_perim: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
+        stage_ch3_leaf_perim: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_onigiri: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_cushion: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_reuleaux: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_circles3: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_clover4: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_poly_outer: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 },
+        stage_ch4_spiral: { naviCleared: 0, soloCleared: 0, noHintCleared: 0 }
       }
     };
   }
